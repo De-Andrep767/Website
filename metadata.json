@@ -1,0 +1,6 @@
+{
+  "name": "Crystal Skys Media",
+  "description": "Boutique brand-side influencer marketing agency for lifestyle, travel, beauty, and fashion creator partnerships on YouTube and TikTok.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

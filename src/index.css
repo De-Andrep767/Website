@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --navy: #1B2D4F;
+    --steel-blue: #4A6B8A;
+    --ice-blue: #A8C4D8;
+    --crystal: #E8F0F7;
+    --rose: #D4A5B0;
+    --lavender: #B8A5C8;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--crystal);
+    color: var(--navy);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+  }
+}
+
+/* Template CTA Button Style */
+.cta-button {
+  background-color: #D4A5B0;
+  color: white;
+  padding: 10px 22px;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  box-shadow: 0 8px 16px rgba(212, 165, 176, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(212, 165, 176, 0.45);
+  background-color: #c993a0;
+}
+
+.cta-button-navy {
+  background-color: #1B2D4F;
+  color: white;
+  padding: 10px 22px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 16px rgba(27, 45, 79, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cta-button-navy:hover {
+  transform: translateY(-2px);
+  background-color: #253d6a;
+  box-shadow: 0 12px 22px rgba(27, 45, 79, 0.3);
+}
+
+/* Template Bento Card Styling */
+.bento-card {
+  background: #E8F0F7;
+  padding: 36px;
+  border: 1px solid rgba(74, 107, 138, 0.15);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-card:hover {
+  border-color: #A8C4D8;
+  transform: translateY(-3px) scale(1.01);
+  background: #ffffff;
+  box-shadow: 0 20px 30px -10px rgba(27, 45, 79, 0.08);
+}
+
+.bento-card-navy {
+  background: #1B2D4F;
+  color: #E8F0F7;
+  padding: 36px;
+  border: 1px solid rgba(168, 196, 216, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-card-navy:hover {
+  border-color: #D4A5B0;
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 20px 30px -10px rgba(27, 45, 79, 0.3);
+}
+
+.bento-card-ice {
+  background: #A8C4D8;
+  color: #1B2D4F;
+  padding: 36px;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-card-ice:hover {
+  transform: translateY(-3px) scale(1.01);
+  background: #b6cee0;
+}
+
+/* Watermark Footer Logo */
+.footer-logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(3.5rem, 14vw, 11rem);
+  opacity: 0.06;
+  line-height: 0.8;
+  margin-bottom: 30px;
+  pointer-events: none;
+  user-select: none;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+/* Gradients for time of day sky theme with exact template colors */
+.gradient-dawn {
+  background: linear-gradient(135deg, #E8F0F7 0%, #B8A5C8 100%);
+}
+
+.gradient-daylight {
+  background: linear-gradient(135deg, #E8F0F7 0%, #A8C4D8 50%, #4A6B8A 100%);
+}
+
+.gradient-dusk {
+  background: linear-gradient(135deg, #1B2D4F 0%, #4A6B8A 50%, #B8A5C8 100%);
+}
+
+.gradient-night {
+  background: linear-gradient(135deg, #0F1A2E 0%, #1B2D4F 60%, #2D4166 100%);
+}
+
+/* Twinkle Effect */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 0.95; transform: scale(1.2); }
+}
+
+.animate-twinkle {
+  animation: twinkle var(--twinkle-duration, 3s) infinite ease-in-out var(--twinkle-delay, 0s);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #E8F0F7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A8C4D8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4A6B8A;
+}

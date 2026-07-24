@@ -1,0 +1,43 @@
+<svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="crystal-emblem">
+    <!-- Center Top Facet -->
+    <polygon points="200,30 225,95 200,120 175,95" fill="#E8F0F7" />
+    <!-- Left Upper Facet -->
+    <polygon points="200,30 175,95 130,115 160,55" fill="#A8C4D8" />
+    <!-- Right Upper Facet -->
+    <polygon points="200,30 240,55 270,115 225,95" fill="#FFFFFF" />
+    
+    <!-- Left Mid/Lower Facets -->
+    <polygon points="175,95 200,120 160,180 130,115" fill="#4A6B8A" />
+    <polygon points="130,115 160,180 100,170" fill="#253D6A" />
+    <polygon points="160,180 200,120 200,200" fill="#1B2D4F" />
+
+    <!-- Right Mid/Lower Facets -->
+    <polygon points="225,95 270,115 240,180 200,120" fill="#C5DCED" />
+    <polygon points="270,115 300,170 240,180" fill="#7B9CB9" />
+    <polygon points="200,120 240,180 200,200" fill="#2D4875" />
+
+    <!-- Sparkle Highlights -->
+    <polygon points="195,35 200,30 202,40 197,42" fill="#FFFFFF" opacity="0.9" />
+    <polygon points="225,95 250,70 245,85" fill="#FFFFFF" opacity="0.6" />
+
+    <!-- Left Flanking Small Crystal Peak -->
+    <polygon points="110,135 145,155 125,190 85,175" fill="#3B597B" />
+    <polygon points="110,135 85,175 65,160" fill="#213554" />
+    <polygon points="145,155 125,190 160,180" fill="#1B2D4F" />
+
+    <!-- Right Flanking Small Crystal Peak -->
+    <polygon points="290,135 335,160 315,175 255,155" fill="#88AECB" />
+    <polygon points="290,135 255,155 240,180" fill="#587C9E" />
+    <polygon points="315,175 335,160 270,185" fill="#2D4875" />
+
+    <!-- Base Curved Horizon Arc -->
+    <path d="M 40 215 C 130 180, 270 180, 360 215" stroke="#1B2D4F" stroke-width="5" stroke-linecap="round" fill="none" />
+  </g>
+
+  <!-- Brand Typography -->
+  <g id="brand-text">
+    <text x="200" y="265" text-anchor="middle" fill="#1B2D4F" font-family="Montserrat, sans-serif" font-weight="800" font-size="38" letter-spacing="-0.5">Crystal Skys</text>
+    <text x="200" y="295" text-anchor="middle" fill="#2C436D" font-family="Montserrat, sans-serif" font-weight="600" font-size="16" letter-spacing="10">MEDIA</text>
+  </g>
+</svg>
