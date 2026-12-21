@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { PageType, PresetStrategy } from './types';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { StarBackground } from './components/StarBackground';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -66,10 +67,18 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#E8F0F7] text-[#1B2D4F] flex flex-col font-sans selection:bg-[#D4A5B0]/60 selection:text-[#1B2D4F]">
+    <div className="relative min-h-screen bg-[#E8F0F7] text-[#1B2D4F] flex flex-col font-sans selection:bg-[#D4A5B0]/60 selection:text-[#1B2D4F]">
+      {/* Full-page ambient 4-point star layer spanning top to bottom */}
+      <StarBackground
+        variant="page"
+        timeOfDay="dawn"
+        density={58}
+        className="fixed inset-0 z-0"
+      />
+
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {currentPage === 'home' && (
           <HomePage
             onNavigate={handleNavigate}

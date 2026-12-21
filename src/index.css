@@ -189,14 +189,34 @@
   background: linear-gradient(145deg, #0F1A2E 0%, #1B2D4F 58%, #283D63 100%);
 }
 
-/* Subtle Twinkle Effect */
-@keyframes twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.85); }
-  50% { opacity: 0.9; transform: scale(1.15); }
+/* Fluid Star Fade Effect */
+@keyframes star-fade-fluid {
+  0% {
+    opacity: var(--star-min-opacity, 0.08);
+    transform: translate(-50%, -50%) scale(0.78);
+  }
+  28% {
+    opacity: calc(var(--star-max-opacity, 0.96) * 0.72);
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+  50% {
+    opacity: var(--star-max-opacity, 0.96);
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  72% {
+    opacity: calc(var(--star-max-opacity, 0.96) * 0.68);
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: var(--star-min-opacity, 0.08);
+    transform: translate(-50%, -50%) scale(0.78);
+  }
 }
 
-.animate-twinkle {
-  animation: twinkle var(--twinkle-duration, 3.5s) infinite ease-in-out var(--twinkle-delay, 0s);
+.animate-star-fluid {
+  animation: star-fade-fluid var(--star-duration, 6.5s) infinite cubic-bezier(0.42, 0, 0.58, 1) var(--star-delay, 0s);
+  opacity: var(--star-max-opacity, 0.9);
+  transform: translate(-50%, -50%);
 }
 
 /* 3D Flip Card Utility */
@@ -230,8 +250,10 @@
     scroll-behavior: auto;
   }
 
-  .animate-twinkle {
+  .animate-star-fluid {
     animation: none;
+    opacity: calc(var(--star-max-opacity, 0.85) * 0.8);
+    transform: translate(-50%, -50%);
   }
 
   .flip-card-inner {

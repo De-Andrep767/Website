@@ -30,7 +30,7 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
                 alt={`Portrait of ${FOUNDER_NAME}, founder of Crystal Skys Media`}
                 referrerPolicy="no-referrer"
                 onError={() => setImageError(true)}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-[50%_20%]"
               />
             </div>
           ) : (

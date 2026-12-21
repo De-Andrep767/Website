@@ -2,6 +2,7 @@ import React from 'react';
 import { PageType } from '../types';
 import { Linkedin, ArrowUpRight } from 'lucide-react';
 import { Logo } from './Logo';
+import { StarBackground } from './StarBackground';
 import { FOUNDER_EMAIL, FOUNDER_NAME, LINKEDIN_URL, SITE_NAME } from '../data/agencyData';
 
 interface FooterProps {
@@ -15,8 +16,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-[#1B2D4F] text-white pt-16 pb-10 px-5 sm:px-6 lg:px-10">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10">
+    <footer className="relative z-10 overflow-hidden bg-[#1B2D4F] text-white pt-16 pb-10 px-5 sm:px-6 lg:px-10">
+      <StarBackground
+        variant="footer"
+        timeOfDay="night"
+        density={30}
+        className="absolute inset-0 z-0 opacity-75"
+      />
+      <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Brand & Mission */}
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center">

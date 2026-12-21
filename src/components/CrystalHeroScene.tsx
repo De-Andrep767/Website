@@ -159,10 +159,51 @@ const StudioEnvironment: React.FC = () => {
   return null;
 };
 
+function createFourPointStarTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const c = size / 2;
+
+  // Soft outer glow
+  const glow = ctx.createRadialGradient(c, c, 0, c, c, c * 0.78);
+  glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  glow.addColorStop(0.28, 'rgba(255, 255, 255, 0.65)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  // Crisp 4-point star silhouette
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(c, 2);
+  ctx.lineTo(c + 5.5, c - 5.5);
+  ctx.lineTo(size - 2, c);
+  ctx.lineTo(c + 5.5, c + 5.5);
+  ctx.lineTo(c, size - 2);
+  ctx.lineTo(c - 5.5, c + 5.5);
+  ctx.lineTo(2, c);
+  ctx.lineTo(c - 5.5, c - 5.5);
+  ctx.closePath();
+  ctx.fill();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => {
   const farRef = useRef<THREE.Points>(null);
   const midRef = useRef<THREE.Points>(null);
   const nearRef = useRef<THREE.Points>(null);
+
+  const starTexture = useMemo(() => createFourPointStarTexture(), []);
 
   const layers = useMemo(() => {
     const buildLayer = (count: number, spreadX: number, spreadY: number, zMin: number, zMax: number, seed: number) => {
@@ -184,9 +225,9 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
     };
 
     return {
-      far: buildLayer(95, 16, 11, -10, -5.5, 1.3),
-      mid: buildLayer(65, 11, 8, -5.5, -2.5, 7.9),
-      near: buildLayer(36, 7.5, 5.5, -2.5, 1.2, 19.4),
+      far: buildLayer(80, 15, 10, -10, -5.5, 1.3),
+      mid: buildLayer(54, 10.5, 7.5, -5.5, -2.5, 7.9),
+      near: buildLayer(28, 7, 5, -2.5, 1.2, 19.4),
     };
   }, []);
 
@@ -195,8 +236,9 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
       layers.far.dispose();
       layers.mid.dispose();
       layers.near.dispose();
+      starTexture?.dispose();
     };
-  }, [layers]);
+  }, [layers, starTexture]);
 
   useFrame((state, rawDelta) => {
     if (reducedMotion) return;
@@ -221,13 +263,40 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
   return (
     <group>
       <points ref={farRef} geometry={layers.far}>
-        <pointsMaterial color="#ffffff" size={0.045} transparent opacity={0.7} sizeAttenuation depthWrite={false} />
+        <pointsMaterial
+          color="#FFFFFF"
+          map={starTexture ?? undefined}
+          size={0.18}
+          transparent
+          opacity={0.82}
+          alphaTest={0.05}
+          sizeAttenuation
+          depthWrite={false}
+        />
       </points>
       <points ref={midRef} geometry={layers.mid}>
-        <pointsMaterial color="#E8F0F7" size={0.075} transparent opacity={0.85} sizeAttenuation depthWrite={false} />
+        <pointsMaterial
+          color="#FFFFFF"
+          map={starTexture ?? undefined}
+          size={0.26}
+          transparent
+          opacity={0.92}
+          alphaTest={0.05}
+          sizeAttenuation
+          depthWrite={false}
+        />
       </points>
       <points ref={nearRef} geometry={layers.near}>
-        <pointsMaterial color="#ffffff" size={0.11} transparent opacity={0.95} sizeAttenuation depthWrite={false} />
+        <pointsMaterial
+          color="#FFFFFF"
+          map={starTexture ?? undefined}
+          size={0.34}
+          transparent
+          opacity={1}
+          alphaTest={0.05}
+          sizeAttenuation
+          depthWrite={false}
+        />
       </points>
     </group>
   );
