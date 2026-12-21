@@ -131,7 +131,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           onClick={(e) => handleNav(e, 'privacy')}
           className="hover:text-white transition-colors"
         >
-          Privacy policy (draft)
+          Privacy policy
         </a>
       </div>
     </footer>

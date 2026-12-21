@@ -41,9 +41,9 @@ export const PAGE_META: Record<
     hash: '#/contact',
   },
   privacy: {
-    title: 'Privacy policy (draft) — Crystal Skys Media',
+    title: 'Privacy policy — Crystal Skys Media',
     description:
-      'Draft privacy policy for Crystal Skys Media pending owner review.',
+      'How Crystal Skys Media handles information sent through this website.',
     hash: '#/privacy',
   },
 };

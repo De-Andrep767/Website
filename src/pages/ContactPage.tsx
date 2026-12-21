@@ -369,7 +369,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
                     }}
                     className="underline text-[#1B2D4F] hover:text-[#4A6B8A]"
                   >
-                    draft privacy policy
+                    privacy policy
                   </a>
                   .
                 </p>
