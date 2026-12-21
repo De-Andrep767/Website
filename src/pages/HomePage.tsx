@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { StarBackground } from '../components/StarBackground';
-import { CrystalHeroFallback } from '../components/CrystalHeroScene';
+import { CrystalHeroFallback } from '../components/CrystalHeroFallback';
 import { SampleShortlistSection } from '../components/SampleShortlistSection';
 import { CampaignEstimator } from '../components/CampaignEstimator';
 import { FounderSection } from '../components/FounderSection';

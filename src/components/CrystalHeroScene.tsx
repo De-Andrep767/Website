@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { INDUSTRY_NICHES } from '../data/agencyData';
 import { NicheId } from '../types';
+import { CrystalHeroFallback } from './CrystalHeroFallback';
 
 export interface CrystalHeroSceneProps {
   selectedNiche: NicheId;
@@ -26,10 +27,10 @@ const NICHE_ANGLES: Record<NicheId, number> = {
 
 // Local anchor coordinates for the 4 selectable facet nodes around the central crystal
 const FACET_ANCHORS: { id: NicheId; label: string; position: [number, number, number] }[] = [
-  { id: 'travel', label: 'Travel', position: [0, 0.25, 1.02] },
-  { id: 'beauty', label: 'Beauty', position: [1.02, 0.12, 0] },
-  { id: 'fashion', label: 'Fashion', position: [0, 0.25, -1.02] },
-  { id: 'lifestyle', label: 'Lifestyle', position: [-1.02, 0.12, 0] },
+  { id: 'travel', label: 'Travel', position: [0, 0.2, 0.96] },
+  { id: 'beauty', label: 'Beauty', position: [0.96, 0.1, 0] },
+  { id: 'fashion', label: 'Fashion', position: [0, 0.2, -0.96] },
+  { id: 'lifestyle', label: 'Lifestyle', position: [-0.96, 0.1, 0] },
 ];
 
 function detectSoftwareWebGL(): boolean {
@@ -109,6 +110,7 @@ function createDiamondPeakGeometry(
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   geo.computeVertexNormals();
+  geo.computeBoundingSphere();
   return geo;
 }
 
@@ -118,46 +120,8 @@ function createSideShardGeometry(
   topHeight: number,
   bottomY: number
 ): THREE.BufferGeometry {
-  const geo = createDiamondPeakGeometry(width, depth, topHeight, topHeight * 0.35, bottomY, 6);
-  return geo;
+  return createDiamondPeakGeometry(width, depth, topHeight, topHeight * 0.35, bottomY, 6);
 }
-
-interface InnerSceneProps {
-  selectedNiche: NicheId;
-  onSelectNiche: (niche: NicheId) => void;
-  isSoftwareGl: boolean;
-  reducedMotion: boolean;
-  dragStateRef: React.MutableRefObject<{
-    isDragging: boolean;
-    rotY: number;
-    rotX: number;
-    velY: number;
-    pointerX: number;
-    pointerY: number;
-    lastUserDragAt: number;
-  }>;
-  labelRefs: React.MutableRefObject<Record<NicheId, HTMLButtonElement | null>>;
-}
-
-const StudioEnvironment: React.FC = () => {
-  const { gl, scene } = useThree();
-
-  useEffect(() => {
-    const pmremGenerator = new THREE.PMREMGenerator(gl);
-    const roomEnv = new RoomEnvironment();
-    const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envTarget.texture;
-    pmremGenerator.dispose();
-    roomEnv.dispose();
-
-    return () => {
-      scene.environment = null;
-      envTarget.dispose();
-    };
-  }, [gl, scene]);
-
-  return null;
-};
 
 function createFourPointStarTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
@@ -198,6 +162,97 @@ function createFourPointStarTexture(): THREE.CanvasTexture | null {
   return texture;
 }
 
+function createGlowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const c = size / 2;
+  const grad = ctx.createRadialGradient(c, c, 0, c, c, c);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+  grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.2)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+interface InnerSceneProps {
+  selectedNiche: NicheId;
+  onSelectNiche: (niche: NicheId) => void;
+  reducedMotion: boolean;
+  dragStateRef: React.MutableRefObject<{
+    isDragging: boolean;
+    rotY: number;
+    rotX: number;
+    velY: number;
+    pointerX: number;
+    pointerY: number;
+    lastUserDragAt: number;
+  }>;
+  labelRefs: React.MutableRefObject<Record<NicheId, HTMLButtonElement | null>>;
+  invalidateRef: React.MutableRefObject<() => void>;
+}
+
+const ResponsiveCamera: React.FC<{
+  invalidateRef: React.MutableRefObject<() => void>;
+}> = ({ invalidateRef }) => {
+  const { camera, size, invalidate } = useThree();
+
+  useEffect(() => {
+    invalidateRef.current = invalidate;
+  }, [invalidate, invalidateRef]);
+
+  useEffect(() => {
+    const persp = camera as THREE.PerspectiveCamera;
+    const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1.15;
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad((persp.fov || 38) / 2));
+
+    // Ensure full central peak, flanking peaks, bobbing headroom, and horizon arc always fit cleanly
+    const distForHeight = 2.08 / tanHalfFov;
+    const distForWidth = 2.42 / (tanHalfFov * Math.max(aspect, 0.6));
+    const targetZ = Math.max(distForHeight, distForWidth);
+
+    persp.position.set(0, 0.22, targetZ);
+    persp.lookAt(0, 0.16, 0);
+    persp.near = 0.1;
+    persp.far = 50;
+    persp.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
+
+  return null;
+};
+
+const StudioEnvironment: React.FC = () => {
+  const { gl, scene, invalidate } = useThree();
+
+  useEffect(() => {
+    const pmremGenerator = new THREE.PMREMGenerator(gl);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envTarget.texture;
+    pmremGenerator.dispose();
+    roomEnv.dispose();
+    invalidate();
+
+    return () => {
+      scene.environment = null;
+      envTarget.dispose();
+    };
+  }, [gl, scene, invalidate]);
+
+  return null;
+};
+
 const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => {
   const farRef = useRef<THREE.Points>(null);
   const midRef = useRef<THREE.Points>(null);
@@ -221,13 +276,14 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.computeBoundingSphere();
       return geo;
     };
 
     return {
-      far: buildLayer(80, 15, 10, -10, -5.5, 1.3),
-      mid: buildLayer(54, 10.5, 7.5, -5.5, -2.5, 7.9),
-      near: buildLayer(28, 7, 5, -2.5, 1.2, 19.4),
+      far: buildLayer(72, 16, 11, -10, -5.5, 1.3),
+      mid: buildLayer(48, 11.5, 8, -5.5, -2.5, 7.9),
+      near: buildLayer(24, 7.5, 5.5, -2.5, 0.8, 19.4),
     };
   }, []);
 
@@ -266,9 +322,9 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
         <pointsMaterial
           color="#FFFFFF"
           map={starTexture ?? undefined}
-          size={0.18}
+          size={0.22}
           transparent
-          opacity={0.82}
+          opacity={0.78}
           alphaTest={0.05}
           sizeAttenuation
           depthWrite={false}
@@ -278,9 +334,9 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
         <pointsMaterial
           color="#FFFFFF"
           map={starTexture ?? undefined}
-          size={0.26}
+          size={0.3}
           transparent
-          opacity={0.92}
+          opacity={0.88}
           alphaTest={0.05}
           sizeAttenuation
           depthWrite={false}
@@ -290,9 +346,9 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
         <pointsMaterial
           color="#FFFFFF"
           map={starTexture ?? undefined}
-          size={0.34}
+          size={0.38}
           transparent
-          opacity={1}
+          opacity={0.96}
           alphaTest={0.05}
           sizeAttenuation
           depthWrite={false}
@@ -305,17 +361,19 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
 const CrystalFormation: React.FC<InnerSceneProps> = ({
   selectedNiche,
   onSelectNiche,
-  isSoftwareGl,
   reducedMotion,
   dragStateRef,
   labelRefs,
+  invalidateRef,
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   const floatRef = useRef<THREE.Group>(null);
   const tintLightRef = useRef<THREE.PointLight>(null);
   const rimLightRef = useRef<THREE.DirectionalLight>(null);
-  const outerMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const outerFrontMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const outerBackMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
   const coreMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const auraMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const [hoveredFacet, setHoveredFacet] = useState<NicheId | null>(null);
   const { camera, size, invalidate } = useThree();
 
@@ -324,26 +382,29 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
     [selectedNiche]
   );
 
-  // Build composite crystal logo geometries procedurally
-  const geometries = useMemo(() => {
-    const centralOuter = createDiamondPeakGeometry(1.06, 0.96, 1.85, 0.58, -1.05, 8);
-    const centralCore = createDiamondPeakGeometry(0.56, 0.52, 1.12, 0.34, -0.58, 8);
-    const centralEdges = new THREE.EdgesGeometry(centralOuter, 12);
+  const glowTexture = useMemo(() => createGlowTexture(), []);
 
-    const leftPeak = createSideShardGeometry(0.46, 0.42, 0.95, -0.58);
+  // Build composite crystal logo geometries procedurally (sized to fit inside camera with full margin)
+  const geometries = useMemo(() => {
+    const centralOuter = createDiamondPeakGeometry(0.98, 0.9, 1.62, 0.52, -0.94, 8);
+    const centralCore = createDiamondPeakGeometry(0.5, 0.46, 0.96, 0.3, -0.52, 8);
+    const centralEdges = new THREE.EdgesGeometry(centralOuter, 12);
+    const coreEdges = new THREE.EdgesGeometry(centralCore, 15);
+
+    const leftPeak = createSideShardGeometry(0.42, 0.38, 0.86, -0.52);
     const leftEdges = new THREE.EdgesGeometry(leftPeak, 12);
 
-    const rightPeak = createSideShardGeometry(0.48, 0.44, 1.02, -0.62);
+    const rightPeak = createSideShardGeometry(0.44, 0.4, 0.92, -0.56);
     const rightEdges = new THREE.EdgesGeometry(rightPeak, 12);
 
     const arcCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-2.35, -1.18, 0.05),
-      new THREE.Vector3(-1.2, -0.78, 0.14),
-      new THREE.Vector3(0, -0.64, 0.18),
-      new THREE.Vector3(1.2, -0.78, 0.14),
-      new THREE.Vector3(2.35, -1.18, 0.05),
+      new THREE.Vector3(-2.02, -1.04, 0.04),
+      new THREE.Vector3(-1.05, -0.7, 0.12),
+      new THREE.Vector3(0, -0.58, 0.16),
+      new THREE.Vector3(1.05, -0.7, 0.12),
+      new THREE.Vector3(2.02, -1.04, 0.04),
     ]);
-    const horizonArc = new THREE.TubeGeometry(arcCurve, 44, 0.045, 10, false);
+    const horizonArc = new THREE.TubeGeometry(arcCurve, 44, 0.046, 10, false);
 
     // Subtle facet gem nodes for each of the 4 niches
     const nodeGeo = new THREE.OctahedronGeometry(0.11, 0);
@@ -352,6 +413,7 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
       centralOuter,
       centralCore,
       centralEdges,
+      coreEdges,
       leftPeak,
       leftEdges,
       rightPeak,
@@ -364,8 +426,9 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
   useEffect(() => {
     return () => {
       Object.values(geometries).forEach((g) => g.dispose());
+      glowTexture?.dispose();
     };
-  }, [geometries]);
+  }, [geometries, glowTexture]);
 
   // Turn selected facet gently toward the viewer when button or facet is chosen
   useEffect(() => {
@@ -389,14 +452,14 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
     }
 
     // Cursor tilt offsets
-    const tiltX = reducedMotion ? 0 : drag.pointerY * 0.18;
-    const tiltZ = reducedMotion ? 0 : -drag.pointerX * 0.09;
+    const tiltX = reducedMotion ? 0 : drag.pointerY * 0.16;
+    const tiltZ = reducedMotion ? 0 : -drag.pointerX * 0.08;
 
     if (groupRef.current) {
-      const targetRotX = THREE.MathUtils.clamp(drag.rotX + tiltX, -0.45, 0.45);
+      const targetRotX = THREE.MathUtils.clamp(drag.rotX + tiltX, -0.4, 0.4);
       groupRef.current.rotation.y = THREE.MathUtils.damp(
         groupRef.current.rotation.y,
-        drag.rotY + (reducedMotion ? 0 : drag.pointerX * 0.22),
+        drag.rotY + (reducedMotion ? 0 : drag.pointerX * 0.2),
         reducedMotion ? 20 : 5,
         dt
       );
@@ -411,11 +474,11 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
 
     // Subtle float bobbing when motion is allowed
     if (floatRef.current) {
-      const targetFloatY = reducedMotion ? 0.08 : Math.sin(state.clock.elapsedTime * 0.9) * 0.09 + 0.08;
+      const targetFloatY = reducedMotion ? 0.06 : Math.sin(state.clock.elapsedTime * 0.9) * 0.08 + 0.06;
       floatRef.current.position.y = THREE.MathUtils.damp(floatRef.current.position.y, targetFloatY, 3, dt);
     }
 
-    // Smoothly tint light & crystal core to the active niche palette
+    // Smoothly tint light & crystal layers to the active niche palette
     _tempColor.set(currentNiche.tintColor);
     _accentColor.set(currentNiche.accentColor);
 
@@ -429,9 +492,14 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
       coreMatRef.current.color.lerp(_tempColor, Math.min(1, dt * 3.5));
       coreMatRef.current.emissive.lerp(_tempColor, Math.min(1, dt * 3.5));
     }
-    if (outerMatRef.current) {
-      outerMatRef.current.attenuationColor.lerp(_tempColor, Math.min(1, dt * 3.5));
-      outerMatRef.current.color.lerp(_accentColor, Math.min(1, dt * 2.5));
+    if (outerBackMatRef.current) {
+      outerBackMatRef.current.color.lerp(_tempColor, Math.min(1, dt * 3.5));
+    }
+    if (outerFrontMatRef.current) {
+      outerFrontMatRef.current.color.lerp(_accentColor, Math.min(1, dt * 2.5));
+    }
+    if (auraMatRef.current) {
+      auraMatRef.current.color.lerp(_accentColor, Math.min(1, dt * 3));
     }
 
     // Project the 4 facet anchors onto HTML overlay buttons so they track the 3D crystal smoothly
@@ -456,97 +524,129 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
 
   return (
     <>
+      <ResponsiveCamera invalidateRef={invalidateRef} />
       <StudioEnvironment />
       <DepthStars reducedMotion={reducedMotion} />
 
       {/* Warm/cool balanced studio lighting rig */}
-      <hemisphereLight args={['#E8F0F7', '#1B2D4F', 1.15]} />
-      <directionalLight position={[4.5, 5.5, 5]} intensity={2.1} color="#ffffff" />
-      <directionalLight ref={rimLightRef} position={[-5, 3, -3.5]} intensity={1.4} color="#A8C4D8" />
-      <pointLight ref={tintLightRef} position={[1.2, 0.8, 2.8]} intensity={3.6} distance={9} color={currentNiche.tintColor} />
-      <pointLight position={[-2.2, -1.2, 2.2]} intensity={1.4} distance={7} color="#D4A5B0" />
+      <hemisphereLight args={['#FFFFFF', '#1B2D4F', 1.3]} />
+      <directionalLight position={[4.5, 5.5, 5.5]} intensity={2.2} color="#FFFFFF" />
+      <directionalLight ref={rimLightRef} position={[-5, 3, -3.5]} intensity={1.6} color="#A8C4D8" />
+      <pointLight ref={tintLightRef} position={[1.2, 0.8, 3]} intensity={4.2} distance={10} color={currentNiche.tintColor} />
+      <pointLight position={[-2.2, -1, 2.5]} intensity={1.6} distance={8} color="#D4A5B0" />
+
+      {/* Soft translucent aura behind crystal */}
+      {glowTexture && (
+        <mesh position={[0, 0.28, -1.6]} renderOrder={0}>
+          <planeGeometry args={[4.4, 4.4]} />
+          <meshBasicMaterial
+            ref={auraMatRef}
+            map={glowTexture}
+            color={currentNiche.accentColor}
+            transparent
+            opacity={0.75}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
 
       <group ref={floatRef}>
-        <group ref={groupRef} scale={0.96} position={[0, 0.12, 0]}>
-          {/* Inner glowing faceted core */}
-          <mesh geometry={geometries.centralCore}>
+        <group ref={groupRef} position={[0, 0.14, 0]}>
+          {/* Inner glowing faceted core (solid, always visible across all GPUs) */}
+          <mesh geometry={geometries.centralCore} renderOrder={1}>
             <meshStandardMaterial
               ref={coreMatRef}
               color={currentNiche.tintColor}
               emissive={currentNiche.tintColor}
-              emissiveIntensity={0.42}
-              metalness={0.35}
-              roughness={0.28}
+              emissiveIntensity={0.48}
+              metalness={0.38}
+              roughness={0.22}
+              flatShading
+            />
+          </mesh>
+          <lineSegments geometry={geometries.coreEdges} renderOrder={2}>
+            <lineBasicMaterial color="#FFFFFF" transparent opacity={0.45} />
+          </lineSegments>
+
+          {/* Back-face glass shell: creates rich internal refraction depth without fragile transmission FBO */}
+          <mesh geometry={geometries.centralOuter} renderOrder={2}>
+            <meshPhysicalMaterial
+              ref={outerBackMatRef}
+              color={currentNiche.tintColor}
+              side={THREE.BackSide}
+              metalness={0.12}
+              roughness={0.12}
+              transparent
+              opacity={0.34}
+              clearcoat={1}
+              clearcoatRoughness={0.08}
+              iridescence={0.75}
+              iridescenceIOR={1.38}
+              envMapIntensity={1.6}
+              depthWrite={false}
               flatShading
             />
           </mesh>
 
-          {/* Outer optical faceted glass central crystal */}
-          <mesh geometry={geometries.centralOuter} renderOrder={2}>
+          {/* Front-face optical glass shell: crisp facets, bright specular highlights, universal GPU compatibility */}
+          <mesh geometry={geometries.centralOuter} renderOrder={3}>
             <meshPhysicalMaterial
-              ref={outerMatRef}
+              ref={outerFrontMatRef}
               color={currentNiche.accentColor}
-              metalness={0.05}
+              side={THREE.FrontSide}
+              metalness={0.1}
               roughness={0.06}
-              transmission={isSoftwareGl ? 0 : 0.86}
               transparent
-              opacity={isSoftwareGl ? 0.56 : 0.96}
-              ior={1.62}
-              thickness={1.45}
-              attenuationColor={currentNiche.tintColor}
-              attenuationDistance={2.2}
+              opacity={0.5}
               clearcoat={1}
-              clearcoatRoughness={0.06}
-              iridescence={0.65}
-              iridescenceIOR={1.35}
-              envMapIntensity={1.55}
-              depthWrite={!isSoftwareGl}
+              clearcoatRoughness={0.04}
+              iridescence={0.85}
+              iridescenceIOR={1.4}
+              specularIntensity={1}
+              envMapIntensity={2.0}
+              depthWrite={false}
               flatShading
             />
           </mesh>
 
           {/* Crisp facet edges on central peak */}
-          <lineSegments geometry={geometries.centralEdges} renderOrder={3}>
-            <lineBasicMaterial color="#ffffff" transparent opacity={0.78} />
+          <lineSegments geometry={geometries.centralEdges} renderOrder={4}>
+            <lineBasicMaterial color="#FFFFFF" transparent opacity={0.92} />
           </lineSegments>
 
           {/* Left flanking crystal mountain peak */}
-          <group position={[-1.22, -0.34, -0.18]} rotation={[0.04, 0.25, 0.34]}>
-            <mesh geometry={geometries.leftPeak}>
+          <group position={[-1.14, -0.32, -0.16]} rotation={[0.04, 0.25, 0.34]}>
+            <mesh geometry={geometries.leftPeak} renderOrder={1}>
               <meshPhysicalMaterial
                 color="#4A6B8A"
-                metalness={0.22}
+                metalness={0.28}
                 roughness={0.14}
-                transparent
-                opacity={isSoftwareGl ? 0.78 : 0.9}
                 clearcoat={1}
                 clearcoatRoughness={0.08}
-                envMapIntensity={1.3}
+                envMapIntensity={1.45}
                 flatShading
               />
             </mesh>
-            <lineSegments geometry={geometries.leftEdges}>
-              <lineBasicMaterial color="#E8F0F7" transparent opacity={0.5} />
+            <lineSegments geometry={geometries.leftEdges} renderOrder={2}>
+              <lineBasicMaterial color="#E8F0F7" transparent opacity={0.68} />
             </lineSegments>
           </group>
 
           {/* Right flanking crystal mountain peak */}
-          <group position={[1.22, -0.34, -0.18]} rotation={[0.04, -0.25, -0.34]}>
-            <mesh geometry={geometries.rightPeak}>
+          <group position={[1.14, -0.32, -0.16]} rotation={[0.04, -0.25, -0.34]}>
+            <mesh geometry={geometries.rightPeak} renderOrder={1}>
               <meshPhysicalMaterial
                 color="#A8C4D8"
-                metalness={0.18}
+                metalness={0.22}
                 roughness={0.12}
-                transparent
-                opacity={isSoftwareGl ? 0.78 : 0.9}
                 clearcoat={1}
                 clearcoatRoughness={0.08}
-                envMapIntensity={1.4}
+                envMapIntensity={1.55}
                 flatShading
               />
             </mesh>
-            <lineSegments geometry={geometries.rightEdges}>
-              <lineBasicMaterial color="#ffffff" transparent opacity={0.55} />
+            <lineSegments geometry={geometries.rightEdges} renderOrder={2}>
+              <lineBasicMaterial color="#FFFFFF" transparent opacity={0.75} />
             </lineSegments>
           </group>
 
@@ -560,7 +660,7 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
                 key={facet.id}
                 geometry={geometries.nodeGeo}
                 position={facet.position}
-                scale={isSelected ? 1.4 : isHovered ? 1.25 : 0.85}
+                scale={isSelected ? 1.4 : isHovered ? 1.25 : 0.88}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectNiche(facet.id);
@@ -574,12 +674,12 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
                   setHoveredFacet(null);
                   document.body.style.cursor = 'auto';
                 }}
-                renderOrder={4}
+                renderOrder={5}
               >
                 <meshStandardMaterial
-                  color={isSelected ? '#ffffff' : niche.accentColor}
+                  color={isSelected ? '#FFFFFF' : niche.accentColor}
                   emissive={niche.tintColor}
-                  emissiveIntensity={isSelected ? 1.15 : isHovered ? 0.8 : 0.35}
+                  emissiveIntensity={isSelected ? 1.2 : isHovered ? 0.85 : 0.4}
                   metalness={0.2}
                   roughness={0.15}
                   flatShading
@@ -590,13 +690,13 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
         </group>
 
         {/* Curved horizon arc echoing the logo */}
-        <mesh geometry={geometries.horizonArc} position={[0, -0.1, 0]}>
+        <mesh geometry={geometries.horizonArc} position={[0, -0.08, 0]} renderOrder={1}>
           <meshPhysicalMaterial
             color="#1B2D4F"
-            metalness={0.85}
+            metalness={0.82}
             roughness={0.22}
-            clearcoat={0.7}
-            envMapIntensity={1.2}
+            clearcoat={0.75}
+            envMapIntensity={1.3}
           />
         </mesh>
       </group>
@@ -625,19 +725,6 @@ class CanvasErrorBoundary extends React.Component<
   }
 }
 
-export const CrystalHeroFallback: React.FC<{ alt?: string }> = ({
-  alt = 'Faceted crystal glass formation in dawn light',
-}) => (
-  <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden bg-gradient-to-br from-[#E8F0F7] via-[#D9DFEE] to-[#C8B9D6]">
-    <img
-      src="./images/hero-fallback.jpg"
-      alt={alt}
-      referrerPolicy="no-referrer"
-      className="w-full h-full object-cover"
-    />
-  </div>
-);
-
 export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
   selectedNiche,
   onSelectNiche,
@@ -665,6 +752,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
     fashion: null,
     lifestyle: null,
   });
+  const invalidateRef = useRef<() => void>(() => {});
 
   // Pause rendering when scrolled off screen
   useEffect(() => {
@@ -674,7 +762,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
       (entries) => {
         setInView(entries[0]?.isIntersecting ?? true);
       },
-      { threshold: 0.05 }
+      { threshold: 0.05, rootMargin: '80px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -705,6 +793,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
     dragStateRef.current.rotX = THREE.MathUtils.clamp(dragStateRef.current.rotX + dy * 0.004, -0.38, 0.38);
     dragStateRef.current.velY = dx * 0.04;
     dragStateRef.current.lastUserDragAt = Date.now();
+    invalidateRef.current();
   };
 
   const handlePointerUp = () => {
@@ -746,7 +835,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
         }
       >
         <Canvas
-          camera={{ position: [0, 0.2, 5.15], fov: 36 }}
+          camera={{ position: [0, 0.22, 6.4], fov: 38 }}
           dpr={isSoftwareGl ? 1 : [1, 2]}
           frameloop={inView && !reducedMotion ? 'always' : 'demand'}
           gl={{
@@ -754,7 +843,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
             alpha: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.08,
+            toneMappingExposure: 1.1,
           }}
           onCreated={({ gl }) => {
             const canvas = gl.domElement;
@@ -768,15 +857,15 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
           <CrystalFormation
             selectedNiche={selectedNiche}
             onSelectNiche={onSelectNiche}
-            isSoftwareGl={isSoftwareGl}
             reducedMotion={reducedMotion}
             dragStateRef={dragStateRef}
             labelRefs={labelRefs}
+            invalidateRef={invalidateRef}
           />
         </Canvas>
       </CanvasErrorBoundary>
 
-      {/* Positioned 3D facet labels (solid surface without backdrop-blur over WebGL) */}
+      {/* Positioned 3D facet labels (hidden until projected on first frame) */}
       <div className="absolute inset-0 pointer-events-none">
         {FACET_ANCHORS.map((facet) => {
           const isSelected = selectedNiche === facet.id;
@@ -789,7 +878,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
               type="button"
               onClick={() => onSelectNiche(facet.id)}
               aria-pressed={isSelected}
-              style={{ left: 0, top: 0 }}
+              style={{ left: 0, top: 0, opacity: 0 }}
               className={`pointer-events-auto absolute px-2.5 py-1 rounded text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 isSelected
                   ? 'bg-[#1B2D4F] text-white border-[#1B2D4F] shadow-sm'
