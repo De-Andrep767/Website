@@ -49,7 +49,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
     }));
   }, [presetData]);
 
-  const formspreeId = (import.meta.env.VITE_FORMSPREE_ID || '').trim();
+  const formspreeId = (import.meta.env.VITE_FORMSPREE_ID || 'xeakrzpy').trim();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
