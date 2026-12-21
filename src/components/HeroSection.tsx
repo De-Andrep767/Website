@@ -1,15 +1,12 @@
 import React from 'react';
 import { StarBackground } from './StarBackground';
-import { Logo } from './Logo';
-import { ArrowUpRight } from 'lucide-react';
 
 interface HeroSectionProps {
   timeOfDay: 'dawn' | 'daylight' | 'dusk' | 'night';
   eyebrow: string;
   title: React.ReactNode;
   subtitle: string;
-  badgeText?: string;
-  showLogoEmblem?: boolean;
+  note?: string;
   children?: React.ReactNode;
 }
 
@@ -18,51 +15,55 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   eyebrow,
   title,
   subtitle,
-  badgeText,
-  showLogoEmblem = false,
+  note,
   children,
 }) => {
+  const isDarkSky = timeOfDay === 'dusk' || timeOfDay === 'night';
+
   return (
-    <section className="relative min-h-[88vh] pt-32 pb-20 flex items-center justify-center text-center overflow-hidden">
-      {/* Background with sky gradient & subtle twinkling stars */}
+    <section className="relative pt-28 pb-16 sm:pt-36 sm:pb-24 flex items-center justify-center overflow-hidden min-h-[54vh]">
       <StarBackground
         timeOfDay={timeOfDay}
-        density={timeOfDay === 'night' ? 60 : 40}
+        density={isDarkSky ? 64 : 40}
         className="absolute inset-0 z-0"
       />
 
-      <div className="max-w-5xl mx-auto px-6 lg:px-10 relative z-10 flex flex-col items-center">
-        {/* Optional Logo Emblem Accent */}
-        {showLogoEmblem && (
-          <div className="mb-4">
-            <Logo height={56} layout="icon" />
-          </div>
-        )}
-
-        {/* Eyebrow tag matching template section-title */}
-        <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A] mb-4">
+      <div className="max-w-4xl mx-auto px-5 sm:px-8 relative z-10 flex flex-col items-center text-center">
+        <p
+          className={`text-xs font-semibold tracking-wider mb-3 ${
+            isDarkSky ? 'text-[#C5DCED]' : 'text-[#314A6B]'
+          }`}
+        >
           {eyebrow}
         </p>
 
-        {/* Hero Headline in Montserrat 800 uppercase */}
-        <h1 className="font-heading font-extrabold text-3xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.05] tracking-tight text-[#1B2D4F] uppercase mb-6 max-w-4xl">
+        <h1
+          className={`font-heading font-extrabold text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.08] tracking-tight mb-5 max-w-3xl ${
+            isDarkSky ? 'text-white' : 'text-[#1B2D4F]'
+          }`}
+        >
           {title}
         </h1>
 
-        {/* Subtitle in Inter */}
-        <p className="font-sans text-base sm:text-lg md:text-xl text-[#4A6B8A] max-w-2xl leading-relaxed mb-8 font-normal">
+        <p
+          className={`font-sans text-base sm:text-lg max-w-2xl leading-relaxed mb-6 ${
+            isDarkSky ? 'text-[#E8F0F7]/90' : 'text-[#283E5E]'
+          }`}
+        >
           {subtitle}
         </p>
 
-        {/* Badge note */}
-        {badgeText && (
-          <div className="mb-8 px-4 py-2 rounded-md bg-white/60 backdrop-blur-md border border-[#4A6B8A]/20 text-xs text-[#1B2D4F] font-medium tracking-wide">
-            {badgeText}
-          </div>
+        {note && (
+          <p
+            className={`text-xs sm:text-sm mb-7 ${
+              isDarkSky ? 'text-[#D4A5B0]' : 'text-[#4A6B8A]'
+            }`}
+          >
+            {note}
+          </p>
         )}
 
-        {/* Action children */}
-        {children && <div className="w-full flex justify-center">{children}</div>}
+        {children && <div className="w-full flex flex-wrap justify-center gap-3">{children}</div>}
       </div>
     </section>
   );

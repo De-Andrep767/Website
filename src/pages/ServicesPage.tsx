@@ -1,227 +1,270 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HeroSection } from '../components/HeroSection';
-import { CORE_SERVICES, INDUSTRY_NICHES } from '../data/agencyData';
+import {
+  AGENCY_COMPARISON,
+  CORE_SERVICES,
+  CTA_PRIMARY_LABEL,
+  CTA_SECONDARY_LABEL,
+  INDUSTRY_NICHES,
+} from '../data/agencyData';
 import { PageType } from '../types';
-import { Check, ArrowRight, ShieldCheck, Sparkles, Video, Search } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 
 interface ServicesPageProps {
   onNavigate: (page: PageType) => void;
 }
 
+const NicheArtImage: React.FC<{ src: string; alt: string; label: string; tint: string }> = ({
+  src,
+  alt,
+  label,
+  tint,
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        className="w-full h-full flex items-center justify-center p-6 text-center"
+        style={{
+          background: `linear-gradient(135deg, #E8F0F7 0%, ${tint} 100%)`,
+        }}
+      >
+        <span className="font-heading font-semibold text-sm text-[#1B2D4F]">{label}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover"
+    />
+  );
+};
+
 export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   return (
-    <div className="flex flex-col gap-24 pb-24">
-      {/* Hero Section */}
+    <div className="flex flex-col">
+      {/* Dusk Hero with light text */}
       <HeroSection
         timeOfDay="dusk"
-        eyebrow="AGENCY CAPABILITIES"
-        title={
-          <span>
-            PRECISION CREATOR<br />
-            <span className="text-[#A8C4D8]">ACTIVATION SERVICES</span>
-          </span>
-        }
-        subtitle="End-to-end influencer marketing built specifically for lifestyle, travel, beauty, and fashion brands seeking high-impact YouTube and TikTok integrations."
-        badgeText="100% Direct Founder Leadership • Zero Junior Hand-Offs"
+        eyebrow="Services"
+        title="YouTube and TikTok partnerships, handled end to end"
+        subtitle="Creator research, manual vetting, outreach, negotiation and campaign management for lifestyle, travel, beauty and fashion brands."
+        note="Direct founder involvement throughout"
       >
         <button
+          type="button"
           onClick={() => onNavigate('contact')}
-          className="cta-button"
+          className="cta-button-rose"
         >
-          <span>Initiate Campaign Discovery</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>{CTA_PRIMARY_LABEL}</span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="cta-button-ghost-light"
+        >
+          <span>{CTA_SECONDARY_LABEL}</span>
         </button>
       </HeroSection>
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-24">
-        {/* Core Services Bento Grid */}
-        <section className="space-y-12">
-          <div className="border-b border-[#4A6B8A]/20 pb-4">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              CORE SERVICE PILLARS
+      <div className="max-w-7xl w-full mx-auto px-5 sm:px-6 lg:px-10 py-16 sm:py-24 space-y-24">
+        {/* Core Services */}
+        <section className="space-y-10" aria-labelledby="core-services-heading">
+          <div className="border-b border-[#4A6B8A]/18 pb-5 space-y-2">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Scope of work
             </p>
-            <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#1B2D4F] uppercase tracking-tight">
-              THE 4-STEP CAMPAIGN ENGINE
+            <h2
+              id="core-services-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              Four parts of every campaign
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {CORE_SERVICES.map((service, idx) => (
-              <div
-                key={service.id}
-                className={`p-8 rounded-xl border transition-all space-y-6 flex flex-col justify-between ${
-                  idx === 0
-                    ? 'bg-[#1B2D4F] text-white border-[#A8C4D8]/20 shadow-lg'
-                    : 'bg-[#E8F0F7] text-[#1B2D4F] border-[#4A6B8A]/15 hover:bg-white'
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-xs font-bold uppercase tracking-widest ${
-                        idx === 0 ? 'text-[#D4A5B0]' : 'text-[#4A6B8A]'
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {CORE_SERVICES.map((service, idx) => {
+              const isNavy = idx === 0;
+              return (
+                <div
+                  key={service.id}
+                  className={`${
+                    isNavy ? 'surface-card-navy' : 'surface-card'
+                  } flex flex-col justify-between gap-6`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className={isNavy ? 'text-[#D4A5B0] font-semibold' : 'text-[#4A6B8A] font-semibold'}>
+                        Step {service.number}
+                      </span>
+                      <span className={isNavy ? 'text-[#C5DCED]' : 'text-[#4A6B8A]'}>
+                        {service.platforms.join(' · ')}
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`font-heading font-bold text-2xl ${
+                        isNavy ? 'text-white' : 'text-[#1B2D4F]'
                       }`}
                     >
-                      Pillar 0{idx + 1}
-                    </span>
-                    <span
-                      className={`px-3 py-1 rounded text-[11px] font-bold uppercase tracking-wider ${
-                        idx === 0
-                          ? 'bg-white/10 text-[#A8C4D8]'
-                          : 'bg-[#1B2D4F]/10 text-[#1B2D4F]'
+                      {service.title}
+                    </h3>
+
+                    <p
+                      className={`text-sm leading-relaxed ${
+                        isNavy ? 'text-[#E8F0F7]/90' : 'text-[#283E5E]'
                       }`}
                     >
-                      YouTube & TikTok
-                    </span>
+                      {service.fullDesc}
+                    </p>
+
+                    <ul className="pt-2 space-y-2.5">
+                      {service.keyDeliverables.map((bullet) => (
+                        <li key={bullet} className="flex items-start gap-2.5 text-sm">
+                          <Check
+                            className={`w-4 h-4 shrink-0 mt-1 ${
+                              isNavy ? 'text-[#D4A5B0]' : 'text-[#4A6B8A]'
+                            }`}
+                          />
+                          <span className={isNavy ? 'text-[#E8F0F7]' : 'text-[#1B2D4F]'}>
+                            {bullet}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <h3 className="font-heading font-extrabold text-2xl uppercase tracking-tight">
-                    {service.title}
-                  </h3>
-
-                  <p
-                    className={`text-xs font-light leading-relaxed ${
-                      idx === 0 ? 'text-[#E8F0F7]/85' : 'text-[#1B2D4F]/80'
+                  <div
+                    className={`pt-4 border-t text-xs ${
+                      isNavy
+                        ? 'border-white/15 text-[#A8C4D8]'
+                        : 'border-[#4A6B8A]/14 text-[#4A6B8A]'
                     }`}
                   >
-                    {service.fullDesc || service.shortDesc}
-                  </p>
-
-                  {/* Bullet points */}
-                  <div className="pt-2 space-y-2">
-                    {service.keyDeliverables.map((bullet, bIdx) => (
-                      <div key={bIdx} className="flex items-start gap-2.5 text-xs">
-                        <Check
-                          className={`w-4 h-4 shrink-0 mt-0.5 ${
-                            idx === 0 ? 'text-[#D4A5B0]' : 'text-[#4A6B8A]'
-                          }`}
-                        />
-                        <span className="font-medium">{bullet}</span>
-                      </div>
-                    ))}
+                    Clear flat fee · Visible creator quotes
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </section>
 
-                <div
-                  className={`pt-6 border-t flex items-center justify-between text-xs font-bold uppercase tracking-wider ${
-                    idx === 0
-                      ? 'border-white/10 text-[#A8C4D8]'
-                      : 'border-[#4A6B8A]/15 text-[#4A6B8A]'
-                  }`}
-                >
-                  <span>100% Transparent Fee Structure</span>
+        {/* Categories with generated abstract glass & still-life art */}
+        <section className="space-y-10" aria-labelledby="categories-heading">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Categories
+            </p>
+            <h2
+              id="categories-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              Who we work with
+            </h2>
+            <p className="text-sm sm:text-base text-[#283E5E]">
+              We stay focused on four visual, high-consideration categories where creator credibility shapes buying decisions.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {INDUSTRY_NICHES.map((niche) => (
+              <article
+                key={niche.id}
+                className="bg-white rounded-xl border border-[#4A6B8A]/16 overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F0F7]">
+                  <NicheArtImage
+                    src={niche.image}
+                    alt={`Abstract glass still life representing ${niche.name}`}
+                    label={niche.name}
+                    tint={niche.accentColor}
+                  />
                 </div>
-              </div>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-heading font-bold text-xl text-[#1B2D4F]">
+                        {niche.name}
+                      </h3>
+                      <span className="text-xs text-[#4A6B8A]">
+                        {niche.focusPlatform}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#283E5E] leading-relaxed">
+                      {niche.description}
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-[#4A6B8A]/14 text-xs text-[#4A6B8A] space-y-1">
+                    <p className="font-semibold text-[#1B2D4F]">Sample formats</p>
+                    <p>{niche.sampleFormats.join(' · ')}</p>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* Verticals Focus */}
-        <section className="space-y-10">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              FOCUSED NICHES
+        {/* Comparison Table */}
+        <section className="bg-white rounded-xl p-6 sm:p-10 border border-[#4A6B8A]/18 space-y-6" aria-labelledby="compare-heading">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Working style
             </p>
-            <h2 className="font-heading font-extrabold text-3xl text-[#1B2D4F] uppercase tracking-tight">
-              WHO WE WORK WITH
-            </h2>
-            <p className="text-xs text-[#4A6B8A] font-light">
-              We focus strictly on lifestyle sectors where visual storytelling and creator trust drive direct purchasing decisions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {INDUSTRY_NICHES.map((vertical) => (
-              <div key={vertical.id} className="bento-card">
-                <div className="space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#D4A5B0]">
-                    Vertical
-                  </span>
-                  <h3 className="font-heading font-bold text-lg text-[#1B2D4F] uppercase">
-                    {vertical.name}
-                  </h3>
-                  <p className="text-xs text-[#1B2D4F]/80 font-light leading-relaxed">
-                    {vertical.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[#4A6B8A]/15 text-[11px] text-[#4A6B8A] font-semibold">
-                  Focus: {vertical.focusPlatform}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Agency Comparison Table */}
-        <section className="bg-white rounded-xl p-8 sm:p-12 border border-[#4A6B8A]/20 shadow-sm space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              THE BOUTIQUE DIFFERENCE
-            </p>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#1B2D4F] uppercase tracking-tight">
-              HOW WE COMPARE TO TRADITIONAL AGENCIES
+            <h2
+              id="compare-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              How a small founder-led studio compares
             </h2>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[540px] text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#1B2D4F] text-white font-heading font-bold uppercase tracking-wider text-[11px]">
-                  <th className="p-4 rounded-tl-lg">Dimension</th>
+                <tr className="bg-[#1B2D4F] text-white font-heading font-semibold text-xs">
+                  <th className="p-4 rounded-tl-lg">Area</th>
                   <th className="p-4 text-[#D4A5B0]">Crystal Skys Media</th>
-                  <th className="p-4 text-[#A8C4D8] rounded-tr-lg">Traditional Agencies</th>
+                  <th className="p-4 text-[#C5DCED] rounded-tr-lg">Typical larger agency</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#4A6B8A]/15 text-[#1B2D4F]">
-                <tr>
-                  <td className="p-4 font-bold">Account Leadership</td>
-                  <td className="p-4 font-medium text-[#1B2D4F] bg-[#E8F0F7]/50">
-                    100% Direct Founder (De-André Phillip)
-                  </td>
-                  <td className="p-4 text-gray-500">Junior Coordinators & Account Managers</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-bold">Creator Vetting</td>
-                  <td className="p-4 font-medium text-[#1B2D4F] bg-[#E8F0F7]/50">
-                    Manual view stability & brand safety audits
-                  </td>
-                  <td className="p-4 text-gray-500">Automated database follower exports</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-bold">Pricing Transparency</td>
-                  <td className="p-4 font-medium text-[#1B2D4F] bg-[#E8F0F7]/50">
-                    Flat service fees, 0% creator rate markups
-                  </td>
-                  <td className="p-4 text-gray-500">Hidden 20-40% markups on creator fees</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-bold">Communication</td>
-                  <td className="p-4 font-medium text-[#1B2D4F] bg-[#E8F0F7]/50">
-                    Direct founder Slack / Email access
-                  </td>
-                  <td className="p-4 text-gray-500">Ticket systems & bi-weekly status calls</td>
-                </tr>
+                {AGENCY_COMPARISON.map((row) => (
+                  <tr key={row.feature}>
+                    <td className="p-4 font-semibold align-top">{row.feature}</td>
+                    <td className="p-4 bg-[#E8F0F7]/55 text-[#1B2D4F] align-top">
+                      {row.crystalSkys}
+                    </td>
+                    <td className="p-4 text-[#4A6B8A] align-top">{row.traditional}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </section>
 
         {/* CTA */}
-        <section className="bg-[#1B2D4F] text-white rounded-xl p-8 sm:p-12 text-center space-y-6 shadow-xl">
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-white uppercase tracking-tight">
-            READY TO AUDIT YOUR CREATOR STRATEGY?
+        <section className="bg-[#1B2D4F] text-white rounded-xl p-8 sm:p-12 text-center space-y-5">
+          <h2 className="font-heading font-bold text-2xl sm:text-3xl text-white">
+            See five creators before you decide
           </h2>
-          <p className="text-sm text-[#A8C4D8] font-light max-w-md mx-auto">
-            Schedule a direct 20-minute consultation with De-André Phillip to map out your campaign objectives.
+          <p className="text-sm sm:text-base text-[#C5DCED] max-w-md mx-auto leading-relaxed">
+            Share your product and goals and we will put together a tailored 5-creator shortlist for your brand.
           </p>
-          <div>
+          <div className="pt-1">
             <button
+              type="button"
               onClick={() => onNavigate('contact')}
-              className="cta-button text-xs font-bold uppercase"
+              className="cta-button-rose"
             >
-              <span>Schedule Direct Consultation</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{CTA_PRIMARY_LABEL}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </section>

@@ -1,11 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HeroSection } from '../components/HeroSection';
-import { PageType } from '../types';
-import { Mail, CheckCircle2, Send, ArrowRight, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
+import { PageType, PresetStrategy } from '../types';
+import {
+  CTA_PRIMARY_LABEL,
+  FAQS,
+  FOUNDER_EMAIL,
+  FOUNDER_NAME,
+} from '../data/agencyData';
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Mail,
+  Send,
+} from 'lucide-react';
 
 interface ContactPageProps {
   onNavigate: (page: PageType) => void;
-  presetData?: { platform: string; category: string; budget: string } | null;
+  presetData?: PresetStrategy | null;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData }) => {
@@ -20,158 +33,254 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
     message: '',
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Keep form fields synced if presetData arrives or updates
+  useEffect(() => {
+    if (!presetData) return;
+    setFormData((prev) => ({
+      ...prev,
+      primaryPlatform: presetData.platform || prev.primaryPlatform,
+      category: presetData.category || prev.category,
+      monthlyBudget: presetData.budget || prev.monthlyBudget,
+    }));
+  }, [presetData]);
+
+  const formspreeId = (import.meta.env.VITE_FORMSPREE_ID || '').trim();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitError(null);
+
+    if (!formspreeId) {
+      setSubmitted(false);
+      setSubmitError(
+        'The contact form is not configured yet (missing VITE_FORMSPREE_ID). Please email your request directly below.'
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`https://formspree.io/f/${formspreeId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          brandName: formData.brandName,
+          website: formData.website,
+          primaryPlatform: formData.primaryPlatform,
+          category: formData.category,
+          monthlyBudget: formData.monthlyBudget,
+          message: formData.message,
+        }),
+      });
+
+      if (!response.ok) {
+        let errorMessage = 'Your message could not be sent right now.';
+        try {
+          const payload = await response.json();
+          if (payload?.errors?.length) {
+            errorMessage = payload.errors.map((err: { message?: string }) => err.message).filter(Boolean).join(' ');
+          }
+        } catch {
+          // Keep default error message
+        }
+        setSubmitted(false);
+        setSubmitError(errorMessage);
+        return;
+      }
+
+      setSubmitted(true);
+    } catch {
+      setSubmitted(false);
+      setSubmitError(
+        'We could not reach the form service. Please check your connection or email us directly.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const faqs = [
-    {
-      q: 'WHO REVIEWS AND RESPONDS TO INQUIRIES?',
-      a: 'Every inquiry is received and read directly by founder De-André Phillip. You will receive a personalized response within 24 business hours.',
-    },
-    {
-      q: 'WHAT IS YOUR MINIMUM ENGAGEMENT BUDGET?',
-      a: 'We work with brands starting at $5,000 per campaign test phase up to multi-month $50,000+ creator retainers across YouTube and TikTok.',
-    },
-    {
-      q: 'HOW DO YOU VET CREATORS FOR BRAND SAFETY?',
-      a: 'We conduct manual 12-month comment sentiment audits, view-to-subscriber ratio checks, and historical content screening to ensure 100% brand safety.',
-    },
-    {
-      q: 'HOW DOES PRICING WORK?',
-      a: 'We charge flat, transparent service management fees with zero creator markup fees. All creator rates are passed through directly with proof of invoices.',
-    },
-  ];
-
   return (
-    <div className="flex flex-col gap-24 pb-24">
-      {/* Hero Section */}
+    <div className="flex flex-col">
+      {/* Night Hero with light text */}
       <HeroSection
         timeOfDay="night"
-        eyebrow="DIRECT FOUNDER LINE"
-        title={
-          <span>
-            INITIATE DIRECT<br />
-            <span className="text-[#A8C4D8]">INQUIRY</span>
-          </span>
-        }
-        subtitle="Every inquiry goes directly to founder De-André Phillip. No junior sales gatekeepers, no automated forms."
-        badgeText="Direct Response Within 24 Business Hours"
+        eyebrow="Contact"
+        title="Request a free 5-creator shortlist"
+        subtitle="Share a few details about your brand and goals. Every inquiry goes directly to founder De-André Phillip by email."
+        note="You hear back directly from the founder"
       />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-24 -mt-12 relative z-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Form Side */}
-          <div className="lg:col-span-7 bg-white rounded-xl p-8 sm:p-10 border border-[#4A6B8A]/20 shadow-lg space-y-6">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A] mb-1">
-                CONTACT DE-ANDRÉ PHILLIP
+      <div className="max-w-7xl w-full mx-auto px-5 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Form */}
+          <div className="lg:col-span-7 bg-white rounded-xl p-6 sm:p-10 border border-[#4A6B8A]/18 shadow-sm space-y-6">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+                Shortlist request
               </p>
-              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#1B2D4F] uppercase tracking-tight">
-                BRAND INQUIRY FORM
+              <h2 className="font-heading font-bold text-2xl text-[#1B2D4F]">
+                Tell us about your brand
               </h2>
             </div>
 
-            {presetData && (
-              <div className="p-4 rounded bg-[#E8F0F7] border border-[#4A6B8A]/20 flex items-center justify-between text-xs text-[#1B2D4F]">
-                <div>
-                  <span className="font-bold">Preset Modeller Selection:</span>{' '}
-                  {presetData.platform} • {presetData.category} • {presetData.budget}
+            {presetData && !submitted && (
+              <div className="p-4 rounded-lg bg-[#E8F0F7] border border-[#4A6B8A]/20 text-xs sm:text-sm text-[#1B2D4F]">
+                <span className="font-semibold">Pre-filled from planner:</span>{' '}
+                {presetData.platform} · {presetData.category} · {presetData.budget}
+              </div>
+            )}
+
+            {submitError && (
+              <div
+                role="alert"
+                className="p-4 rounded-lg bg-[#F8ECEF] border border-[#D4A5B0] text-sm text-[#1B2D4F] flex items-start gap-3"
+              >
+                <AlertCircle className="w-5 h-5 text-[#8B3A4D] shrink-0 mt-0.5" />
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-[#1B2D4F]">Unable to send via the form</p>
+                  <p className="text-[#283E5E] leading-relaxed">{submitError}</p>
+                  <p className="text-[#1B2D4F]">
+                    Email directly:{' '}
+                    <a
+                      href={`mailto:${FOUNDER_EMAIL}`}
+                      className="font-semibold underline hover:text-[#4A6B8A] break-all"
+                    >
+                      {FOUNDER_EMAIL}
+                    </a>
+                  </p>
                 </div>
-                <ShieldCheck className="w-4 h-4 text-[#4A6B8A]" />
               </div>
             )}
 
             {submitted ? (
-              <div className="p-8 rounded-lg bg-[#1B2D4F] text-white text-center space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-[#D4A5B0] mx-auto" />
-                <h3 className="font-heading font-extrabold text-xl uppercase">
-                  INQUIRY RECEIVED
+              <div className="p-8 rounded-xl bg-[#1B2D4F] text-white text-center space-y-4">
+                <CheckCircle2 className="w-11 h-11 text-[#D4A5B0] mx-auto" />
+                <h3 className="font-heading font-bold text-xl">
+                  Request sent
                 </h3>
-                <p className="text-xs text-[#E8F0F7]/90 font-light max-w-md mx-auto leading-relaxed">
-                  Thank you, <strong>{formData.name}</strong>. De-André Phillip has received your brand message for <strong>{formData.brandName || 'your brand'}</strong> and will follow up via <strong>{formData.email}</strong> within 24 hours.
+                <p className="text-sm text-[#E8F0F7]/90 max-w-md mx-auto leading-relaxed">
+                  Thank you, <strong>{formData.name}</strong>. Your inquiry for{' '}
+                  <strong>{formData.brandName || 'your brand'}</strong> was submitted and{' '}
+                  {FOUNDER_NAME} will reply to <strong>{formData.email}</strong>.
                 </p>
                 <button
-                  onClick={() => setSubmitted(false)}
-                  className="text-xs text-[#A8C4D8] underline hover:text-white"
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setSubmitError(null);
+                  }}
+                  className="text-sm text-[#A8C4D8] underline hover:text-white cursor-pointer"
                 >
-                  Send another inquiry
+                  Send another request
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Your Name *
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-name"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Your name *
                     </label>
                     <input
+                      id="contact-name"
+                      name="name"
                       type="text"
                       required
-                      placeholder="e.g. Alexandra Vance"
+                      placeholder="Your name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F]"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Work Email *
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-email"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Work email *
                     </label>
                     <input
+                      id="contact-email"
+                      name="email"
                       type="email"
                       required
-                      placeholder="alexandra@yourbrand.com"
+                      placeholder="you@company.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F]"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Brand Name *
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-brand"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Brand name *
                     </label>
                     <input
+                      id="contact-brand"
+                      name="brandName"
                       type="text"
                       required
-                      placeholder="e.g. Aura Travel Gear"
+                      placeholder="Your brand name"
                       value={formData.brandName}
                       onChange={(e) => setFormData({ ...formData, brandName: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F]"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Website / Social Link
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-website"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Website or social link
                     </label>
                     <input
+                      id="contact-website"
+                      name="website"
                       type="url"
                       placeholder="https://yourbrand.com"
                       value={formData.website}
                       onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F]"
+                      className="w-full px-3.5 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Platform Focus
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-platform"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Platform focus
                     </label>
                     <select
+                      id="contact-platform"
+                      name="primaryPlatform"
                       value={formData.primaryPlatform}
-                      onChange={(e) => setFormData({ ...formData, primaryPlatform: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none"
+                      onChange={(e) =>
+                        setFormData({ ...formData, primaryPlatform: e.target.value })
+                      }
+                      className="w-full px-3 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     >
                       <option value="YouTube">YouTube</option>
                       <option value="TikTok">TikTok</option>
@@ -179,14 +288,19 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Vertical
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-category"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Category
                     </label>
                     <select
+                      id="contact-category"
+                      name="category"
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none"
+                      className="w-full px-3 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     >
                       <option value="Lifestyle">Lifestyle</option>
                       <option value="Travel">Travel</option>
@@ -195,96 +309,113 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                      Target Monthly Budget
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-budget"
+                      className="block text-xs font-semibold text-[#1B2D4F]"
+                    >
+                      Budget range
                     </label>
                     <select
+                      id="contact-budget"
+                      name="monthlyBudget"
                       value={formData.monthlyBudget}
-                      onChange={(e) => setFormData({ ...formData, monthlyBudget: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none"
+                      onChange={(e) =>
+                        setFormData({ ...formData, monthlyBudget: e.target.value })
+                      }
+                      className="w-full px-3 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
                     >
-                      <option value="$5k-$15k">$5,000 - $15,000</option>
-                      <option value="$15k-$30k">$15,000 - $30,000</option>
+                      <option value="$5k-$15k">$5,000 – $15,000</option>
+                      <option value="$15k-$30k">$15,000 – $30,000</option>
                       <option value="$30k+">$30,000+</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#1B2D4F]">
-                    Campaign Goals / Message
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-xs font-semibold text-[#1B2D4F]"
+                  >
+                    Goals or product notes
                   </label>
                   <textarea
+                    id="contact-message"
+                    name="message"
                     rows={4}
-                    placeholder="Tell us about your campaign timelines, target creator archetypes, or key product launch details..."
+                    placeholder="Share your product, target customer, launch timing or the types of creators you want to explore."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded border border-[#4A6B8A]/30 bg-[#E8F0F7]/30 text-xs text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F]"
-                  ></textarea>
+                    className="w-full px-3.5 py-2.5 rounded-md border border-[#4A6B8A]/30 bg-[#F4F8FB] text-sm text-[#1B2D4F] focus:outline-none focus:border-[#1B2D4F] focus:bg-white"
+                  />
                 </div>
 
                 <button
                   type="submit"
-                  className="cta-button w-full text-xs font-bold uppercase justify-center mt-2"
+                  disabled={isSubmitting}
+                  className="cta-button w-full justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <span>Submit Direct Inquiry to De-André</span>
-                  <Send className="w-3.5 h-3.5" />
+                  <span>{isSubmitting ? 'Sending request…' : CTA_PRIMARY_LABEL}</span>
+                  <Send className="w-4 h-4 shrink-0" />
                 </button>
+
+                <p className="text-xs text-[#4A6B8A] text-center">
+                  Submissions are delivered via Formspree. See our{' '}
+                  <a
+                    href="#/privacy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('privacy');
+                    }}
+                    className="underline text-[#1B2D4F] hover:text-[#4A6B8A]"
+                  >
+                    draft privacy policy
+                  </a>
+                  .
+                </p>
               </form>
             )}
           </div>
 
-          {/* Info Side */}
+          {/* Direct info */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#1B2D4F] text-white rounded-xl p-8 border border-[#A8C4D8]/20 shadow-lg space-y-6">
-              <span className="text-xs font-bold uppercase tracking-[3px] text-[#D4A5B0]">
-                FOUNDER ACCESS
-              </span>
-              <h3 className="font-heading font-extrabold text-2xl uppercase tracking-tight text-white">
-                DIRECT COMMUNICATION
+            <div className="bg-[#1B2D4F] text-white rounded-xl p-7 sm:p-8 space-y-5">
+              <p className="text-xs font-semibold tracking-wider text-[#D4A5B0]">
+                Direct email
+              </p>
+              <h3 className="font-heading font-bold text-2xl text-white">
+                Write to {FOUNDER_NAME}
               </h3>
-
-              <div className="space-y-4 text-xs text-[#E8F0F7]/85 font-light leading-relaxed">
-                <p>
-                  At Crystal Skys Media, you are never passed off to automated support reps or outsourced call centers.
-                </p>
-
-                <div className="p-4 rounded bg-white/5 border border-white/10 space-y-2">
-                  <p className="text-[11px] font-bold uppercase text-[#A8C4D8]">
-                    Direct Founder Email:
-                  </p>
-                  <a
-                    href="mailto:deandre@crystalskysmedia.com"
-                    className="text-sm font-semibold text-white hover:text-[#D4A5B0] transition-colors block"
-                  >
-                    deandre@crystalskysmedia.com
-                  </a>
-                </div>
-
-                <p className="text-[11px] text-[#A8C4D8]">
-                  Response SLA: Guaranteed within 24 business hours.
-                </p>
-              </div>
+              <p className="text-sm text-[#E8F0F7]/90 leading-relaxed">
+                Prefer email? Send your product link, goals and rough budget range directly.
+              </p>
+              <a
+                href={`mailto:${FOUNDER_EMAIL}`}
+                className="p-4 rounded-lg bg-white/8 border border-white/14 flex items-center gap-3 hover:bg-white/12 transition-colors"
+              >
+                <Mail className="w-5 h-5 text-[#D4A5B0] shrink-0" />
+                <span className="text-sm sm:text-base font-semibold text-white break-all">
+                  {FOUNDER_EMAIL}
+                </span>
+              </a>
             </div>
 
-            {/* Quick Commitments */}
-            <div className="bg-white rounded-xl p-6 border border-[#4A6B8A]/20 space-y-3">
-              <h4 className="font-heading font-bold text-xs uppercase text-[#1B2D4F]">
-                Our Response Commitment
-              </h4>
-              <ul className="text-xs text-[#1B2D4F]/80 space-y-2 font-light">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4A5B0]" />
-                  <span>No automated sales pitches or pressure tactics.</span>
+            <div className="bg-white rounded-xl p-6 sm:p-7 border border-[#4A6B8A]/18 space-y-3">
+              <h3 className="font-heading font-bold text-base text-[#1B2D4F]">
+                What happens next
+              </h3>
+              <ul className="space-y-2.5 text-sm text-[#283E5E]">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#4A6B8A] shrink-0 mt-1" />
+                  <span>We review your brand, audience and category fit personally.</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4A5B0]" />
-                  <span>Honest assessment if creator marketing fits your product.</span>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#4A6B8A] shrink-0 mt-1" />
+                  <span>We research five relevant YouTube or TikTok creators.</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4A5B0]" />
-                  <span>Transparent campaign proposal with clear deliverables.</span>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#4A6B8A] shrink-0 mt-1" />
+                  <span>We send back clear notes with no obligation to book a campaign.</span>
                 </li>
               </ul>
             </div>
@@ -292,39 +423,46 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate, presetData
         </div>
 
         {/* FAQs */}
-        <section className="space-y-8">
-          <div className="border-b border-[#4A6B8A]/20 pb-4">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              CLARITY
+        <section className="space-y-8" aria-labelledby="faq-heading">
+          <div className="border-b border-[#4A6B8A]/18 pb-4 space-y-1.5">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Common questions
             </p>
-            <h2 className="font-heading font-extrabold text-3xl text-[#1B2D4F] uppercase tracking-tight">
-              FREQUENTLY ASKED QUESTIONS
+            <h2
+              id="faq-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              Frequently asked questions
             </h2>
           </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => {
+          <div className="space-y-3">
+            {FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
-                  key={idx}
-                  className="bento-card cursor-pointer"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  key={faq.question}
+                  className="bg-white rounded-xl border border-[#4A6B8A]/18 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-heading font-bold text-sm text-[#1B2D4F] uppercase">
-                      {faq.q}
-                    </h3>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#F4F8FB] transition-colors"
+                  >
+                    <span className="font-heading font-semibold text-sm sm:text-base text-[#1B2D4F]">
+                      {faq.question}
+                    </span>
                     {isOpen ? (
                       <ChevronUp className="w-4 h-4 text-[#4A6B8A] shrink-0" />
                     ) : (
                       <ChevronDown className="w-4 h-4 text-[#4A6B8A] shrink-0" />
                     )}
-                  </div>
+                  </button>
                   {isOpen && (
-                    <p className="text-xs text-[#1B2D4F]/80 font-light leading-relaxed pt-3 border-t border-[#4A6B8A]/15 mt-3">
-                      {faq.a}
-                    </p>
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0 text-sm text-[#283E5E] leading-relaxed border-t border-[#4A6B8A]/10">
+                      <p className="pt-4">{faq.answer}</p>
+                    </div>
                   )}
                 </div>
               );

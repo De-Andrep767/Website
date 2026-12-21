@@ -1,116 +1,131 @@
 import React from 'react';
 import { PageType } from '../types';
-import { Mail, Linkedin, ArrowUpRight } from 'lucide-react';
+import { Linkedin, ArrowUpRight } from 'lucide-react';
 import { Logo } from './Logo';
+import { FOUNDER_EMAIL, FOUNDER_NAME, LINKEDIN_URL, SITE_NAME } from '../data/agencyData';
 
 interface FooterProps {
   onNavigate: (page: PageType) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const handleNav = (page: PageType) => {
+  const handleNav = (e: React.MouseEvent, page: PageType) => {
+    e.preventDefault();
     onNavigate(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="bg-[#1B2D4F] text-white pt-20 pb-12 px-6 lg:px-10 relative overflow-hidden">
-      {/* Huge Watermark Logo matching template */}
-      <div className="footer-logo text-center select-none opacity-[0.05] tracking-tight">
-        CRYSTAL SKYS
-      </div>
-
-      <div className="max-w-7xl mx-auto border-t border-[#A8C4D8]/20 pt-10 grid grid-cols-1 md:grid-cols-12 gap-10">
+    <footer className="bg-[#1B2D4F] text-white pt-16 pb-10 px-5 sm:px-6 lg:px-10">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10">
         {/* Brand & Mission */}
         <div className="md:col-span-5 space-y-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center">
             <Logo height={48} variant="light" layout="full" />
           </div>
-          <p className="text-sm text-[#A8C4D8] leading-relaxed max-w-sm font-light">
-            Bridging the gap between premium lifestyle, travel, beauty, and fashion brands and high-impact creators with crystalline transparency.
+          <p className="text-sm text-[#C5DCED] leading-relaxed max-w-sm">
+            Brand-side influencer marketing for lifestyle, travel, beauty and fashion brands on YouTube and TikTok.
           </p>
-          <div className="text-xs text-[#B8A5C8] font-medium pt-1">
-            Founder-Operated • De-André Phillip
-          </div>
+          <p className="text-xs text-[#A8C4D8]">
+            Founder-operated by {FOUNDER_NAME}
+          </p>
         </div>
 
         {/* Navigation */}
         <div className="md:col-span-3 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#A8C4D8]">
-            Navigation
+          <p className="text-xs font-semibold tracking-wider text-[#A8C4D8]">
+            Site
           </p>
-          <ul className="space-y-2 text-xs font-medium uppercase tracking-wider text-white/80">
+          <ul className="space-y-2.5 text-sm text-[#E8F0F7]/90">
             <li>
-              <button
-                onClick={() => handleNav('home')}
+              <a
+                href="#/"
+                onClick={(e) => handleNav(e, 'home')}
                 className="hover:text-[#D4A5B0] transition-colors"
               >
                 Home
-              </button>
+              </a>
             </li>
             <li>
-              <button
-                onClick={() => handleNav('services')}
+              <a
+                href="#/services"
+                onClick={(e) => handleNav(e, 'services')}
                 className="hover:text-[#D4A5B0] transition-colors"
               >
-                Capabilities
-              </button>
+                Services
+              </a>
             </li>
             <li>
-              <button
-                onClick={() => handleNav('about')}
+              <a
+                href="#/about"
+                onClick={(e) => handleNav(e, 'about')}
                 className="hover:text-[#D4A5B0] transition-colors"
               >
-                Philosophy
-              </button>
+                About
+              </a>
             </li>
             <li>
-              <button
-                onClick={() => handleNav('contact')}
+              <a
+                href="#/contact"
+                onClick={(e) => handleNav(e, 'contact')}
                 className="hover:text-[#D4A5B0] transition-colors"
               >
                 Contact
-              </button>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#/privacy"
+                onClick={(e) => handleNav(e, 'privacy')}
+                className="hover:text-[#D4A5B0] transition-colors"
+              >
+                Privacy policy
+              </a>
             </li>
           </ul>
         </div>
 
-        {/* General Inquiries */}
+        {/* Inquiries */}
         <div className="md:col-span-4 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#A8C4D8]">
-            General Inquiries
+          <p className="text-xs font-semibold tracking-wider text-[#A8C4D8]">
+            Direct contact
           </p>
           <a
-            href="mailto:deandre@crystalskysmedia.com"
-            className="text-base font-semibold text-white hover:text-[#D4A5B0] transition-colors block"
+            href={`mailto:${FOUNDER_EMAIL}`}
+            className="text-base font-semibold text-white hover:text-[#D4A5B0] transition-colors break-all block"
           >
-            deandre@crystalskysmedia.com
+            {FOUNDER_EMAIL}
           </a>
-          <p className="text-xs text-[#A8C4D8]/80 leading-relaxed font-light">
-            De-André Phillip reads and responds to every brand inquiry personally within 24 hours.
+          <p className="text-sm text-[#C5DCED]/90 leading-relaxed">
+            Every inquiry goes directly to {FOUNDER_NAME}.
           </p>
 
-          <div className="pt-2 flex items-center gap-4">
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-medium text-[#A8C4D8] hover:text-[#D4A5B0] transition-colors inline-flex items-center gap-1.5"
-            >
-              <Linkedin className="w-4 h-4" />
-              <span>LinkedIn Profile</span>
-              <ArrowUpRight className="w-3 h-3" />
-            </a>
-          </div>
+          {LINKEDIN_URL && (
+            <div className="pt-2">
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-medium text-[#A8C4D8] hover:text-[#D4A5B0] transition-colors inline-flex items-center gap-1.5"
+              >
+                <Linkedin className="w-4 h-4" />
+                <span>LinkedIn</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto pt-10 mt-10 border-t border-[#A8C4D8]/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8C4D8]/70">
-        <p>© {new Date().getFullYear()} Crystal Skys Media. All Facets Reserved.</p>
-        <p className="text-[11px] uppercase tracking-wider text-[#B8A5C8]">
-          Honesty Over Hype • Direct Founder Accountability
-        </p>
+      <div className="max-w-7xl mx-auto pt-8 mt-10 border-t border-[#A8C4D8]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#C5DCED]/80">
+        <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
+        <a
+          href="#/privacy"
+          onClick={(e) => handleNav(e, 'privacy')}
+          className="hover:text-white transition-colors"
+        >
+          Privacy policy (draft)
+        </a>
       </div>
     </footer>
   );

@@ -1,39 +1,74 @@
-import React, { useState } from 'react';
-import { PageType } from './types';
+import React, { useCallback, useEffect, useState } from 'react';
+import { PageType, PresetStrategy } from './types';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { PAGE_META } from './data/agencyData';
+
+function getPageFromHash(hash: string): PageType {
+  const cleaned = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase().trim();
+  switch (cleaned) {
+    case 'services':
+      return 'services';
+    case 'about':
+      return 'about';
+    case 'contact':
+      return 'contact';
+    case 'privacy':
+      return 'privacy';
+    case '':
+    case 'home':
+    default:
+      return 'home';
+  }
+}
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<PageType>('home');
-  const [presetStrategy, setPresetStrategy] = useState<{
-    platform: string;
-    category: string;
-    budget: string;
-  } | null>(null);
+  const [currentPage, setCurrentPage] = useState<PageType>(() =>
+    typeof window !== 'undefined' ? getPageFromHash(window.location.hash) : 'home'
+  );
+  const [presetStrategy, setPresetStrategy] = useState<PresetStrategy | null>(null);
 
-  const handleNavigate = (page: PageType) => {
+  // Sync route on browser back/forward or manual hash change
+  useEffect(() => {
+    const onHashChange = () => {
+      setCurrentPage(getPageFromHash(window.location.hash));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Update document title and meta description per route
+  useEffect(() => {
+    const meta = PAGE_META[currentPage];
+    document.title = meta.title;
+    const descTag = document.querySelector('meta[name="description"]');
+    if (descTag) {
+      descTag.setAttribute('content', meta.description);
+    }
+  }, [currentPage]);
+
+  const handleNavigate = useCallback((page: PageType) => {
+    const targetHash = PAGE_META[page].hash;
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
-  const handleSelectPresetStrategy = (data: {
-    platform: string;
-    category: string;
-    budget: string;
-  }) => {
+  const handleSelectPresetStrategy = useCallback((data: PresetStrategy) => {
     setPresetStrategy(data);
-  };
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#fbf7f5] text-[#1b2340] flex flex-col font-sans selection:bg-[#f5cfc9] selection:text-[#1b2340]">
-      {/* Sticky Top Navbar */}
+    <div className="min-h-screen bg-[#E8F0F7] text-[#1B2D4F] flex flex-col font-sans selection:bg-[#D4A5B0]/60 selection:text-[#1B2D4F]">
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
-      {/* Main Page Content */}
       <main className="flex-1">
         {currentPage === 'home' && (
           <HomePage
@@ -42,20 +77,17 @@ export default function App() {
           />
         )}
 
-        {currentPage === 'about' && (
-          <AboutPage onNavigate={handleNavigate} />
-        )}
+        {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
 
-        {currentPage === 'services' && (
-          <ServicesPage onNavigate={handleNavigate} />
-        )}
+        {currentPage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
 
         {currentPage === 'contact' && (
-          <ContactPage initialPreset={presetStrategy} />
+          <ContactPage onNavigate={handleNavigate} presetData={presetStrategy} />
         )}
+
+        {currentPage === 'privacy' && <PrivacyPage onNavigate={handleNavigate} />}
       </main>
 
-      {/* Footer */}
       <Footer onNavigate={handleNavigate} />
     </div>
   );

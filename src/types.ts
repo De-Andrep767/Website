@@ -1,4 +1,12 @@
-export type PageType = 'home' | 'about' | 'services' | 'contact';
+export type PageType = 'home' | 'about' | 'services' | 'contact' | 'privacy';
+
+export type NicheId = 'travel' | 'beauty' | 'fashion' | 'lifestyle';
+
+export interface PresetStrategy {
+  platform: string;
+  category: string;
+  budget: string;
+}
 
 export interface ServiceDetail {
   id: string;
@@ -8,7 +16,6 @@ export interface ServiceDetail {
   fullDesc: string;
   keyDeliverables: string[];
   platforms: ('YouTube' | 'TikTok')[];
-  iconName: string;
 }
 
 export interface Pillar {
@@ -16,24 +23,36 @@ export interface Pillar {
   title: string;
   subtitle: string;
   description: string;
-  iconName: string;
 }
 
 export interface IndustryNiche {
-  id: string;
+  id: NicheId;
   name: string;
+  shortLabel: string;
   tagline: string;
   description: string;
   creatorTypes: string[];
   sampleFormats: string[];
   focusPlatform: string;
+  image: string;
+  tintColor: string;
+  accentColor: string;
 }
 
-export interface InquiryFormData {
-  fullName: string;
-  brandName: string;
-  email: string;
-  platform: 'YouTube' | 'TikTok' | 'Both' | 'Undecided';
-  budgetRange: string;
-  message: string;
+export interface SampleShortlistCard {
+  id: string;
+  archetype: string;
+  niche: string;
+  platform: string;
+  verdict: 'Would shortlist' | 'Would pass';
+  summary: string;
+  viewConsistency: string;
+  audienceFit: string;
+  commentQuality: string;
+  sponsorSaturation: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
 }

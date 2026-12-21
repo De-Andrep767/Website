@@ -1,293 +1,325 @@
-import React from 'react';
-import { HeroSection } from '../components/HeroSection';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
+import { StarBackground } from '../components/StarBackground';
+import { CrystalHeroFallback } from '../components/CrystalHeroScene';
+import { SampleShortlistSection } from '../components/SampleShortlistSection';
 import { CampaignEstimator } from '../components/CampaignEstimator';
-import { AGENCY_PILLARS, HOW_WE_WORK_STEPS } from '../data/agencyData';
-import { PageType } from '../types';
+import { FounderSection } from '../components/FounderSection';
 import {
-  ShieldCheck,
-  HeartHandshake,
-  Target,
-  ArrowRight,
-  Sparkles,
-  CheckCircle2,
-  Video,
-  Check
-} from 'lucide-react';
+  AGENCY_PILLARS,
+  CORE_SERVICES,
+  CTA_PRIMARY_LABEL,
+  CTA_SECONDARY_LABEL,
+  HOW_WE_WORK_STEPS,
+  INDUSTRY_NICHES,
+} from '../data/agencyData';
+import { NicheId, PageType, PresetStrategy } from '../types';
+
+const LazyCrystalHeroScene = React.lazy(() => import('../components/CrystalHeroScene'));
 
 interface HomePageProps {
   onNavigate: (page: PageType) => void;
-  onPresetContact?: (data: { platform: string; category: string; budget: string }) => void;
+  onPresetContact: (data: PresetStrategy) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onPresetContact }) => {
+  const [selectedNiche, setSelectedNiche] = useState<NicheId>('travel');
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const handler = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const activeNiche = useMemo(
+    () => INDUSTRY_NICHES.find((n) => n.id === selectedNiche) || INDUSTRY_NICHES[0],
+    [selectedNiche]
+  );
+
+  const scrollToHowItWorks = () => {
+    const el = document.getElementById('how-it-works');
+    if (el) {
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-24 pb-24">
-      {/* Hero Section matching HTML template */}
-      <HeroSection
-        timeOfDay="dawn"
-        showLogoEmblem={true}
-        eyebrow="BRAND-SIDE INFLUENCER MARKETING"
-        title={
-          <span>
-            CLARITY IN THE<br />
-            <span className="text-[#4A6B8A]">INFLUENCE ERA</span>
-          </span>
-        }
-        subtitle="We bridge the gap between premium lifestyle, travel, beauty, and fashion brands and the world’s most impactful creators with crystalline transparency."
-        badgeText="No manufactured case studies. No inflated metrics. Direct founder leadership by De-André Phillip."
-      >
-        <div className="flex flex-col sm:flex-row items-center gap-4">
-          <button
-            onClick={() => onNavigate('contact')}
-            className="cta-button"
-          >
-            <span>Secure Your Ascent</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+    <div className="flex flex-col">
+      {/* Dawn Sky Hero: headline left, 3D faceted crystal right (stacked on mobile) */}
+      <section className="relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
+        <StarBackground
+          timeOfDay="dawn"
+          density={46}
+          className="absolute inset-0 z-0"
+        />
 
-          <button
-            onClick={() => onNavigate('services')}
-            className="cta-button-navy"
-          >
-            <span>Explore Capabilities</span>
-          </button>
-        </div>
-      </HeroSection>
-
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 space-y-28">
-        {/* OUR CAPABILITIES - Bento Grid matching HTML template */}
-        <section className="space-y-10" id="services">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#4A6B8A]/20 pb-6">
-            <div>
-              <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-                OUR CAPABILITIES
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left column: Headline, subheading, primary & secondary CTAs */}
+            <div className="lg:col-span-6 space-y-6 text-left">
+              <p className="text-xs font-semibold tracking-wider text-[#314A6B]">
+                YouTube & TikTok creator partnerships
               </p>
-              <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#1B2D4F] uppercase tracking-tight">
-                PRECISION CREATOR SERVICES
-              </h2>
-            </div>
-            <p className="text-sm text-[#4A6B8A] max-w-md font-light">
-              Structured bento capabilities engineered for high-intent creator activations on YouTube and TikTok.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Featured Card 1 - Strategic Discovery */}
-            <div className="bento-card-navy md:col-span-2 min-h-[280px]">
-              <div className="space-y-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#D4A5B0]">
-                  01 • Core Capability
-                </span>
-                <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-white uppercase tracking-tight">
-                  STRATEGIC DISCOVERY & AUDIENCE MATCHING
-                </h3>
-                <p className="text-sm text-[#E8F0F7]/90 font-light leading-relaxed max-w-xl">
-                  We use proprietary vetting to find the top 1% of lifestyle, travel, beauty, and fashion creators on YouTube and TikTok who align with your brand's core DNA and target demographics.
-                </p>
-              </div>
+              <h1 className="font-heading font-extrabold text-[clamp(2.15rem,4.4vw,3.6rem)] leading-[1.06] tracking-tight text-[#1B2D4F]">
+                Find the creators your customers believe
+              </h1>
 
-              <div className="pt-6 flex items-center justify-between border-t border-white/10 text-xs text-[#A8C4D8]">
-                <span>YouTube & TikTok Channel Mapping</span>
+              <p className="font-sans text-base sm:text-lg text-[#283E5E] leading-relaxed max-w-xl">
+                We research, vet and manage YouTube and TikTok partnerships for lifestyle, travel, beauty and fashion brands. You work directly with the founder.
+              </p>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
                 <button
-                  onClick={() => onNavigate('services')}
-                  className="hover:text-[#D4A5B0] inline-flex items-center gap-1 font-bold uppercase tracking-wider"
-                >
-                  <span>Learn More</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Card 2 - Full Management */}
-            <div className="bento-card min-h-[280px]">
-              <div className="space-y-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#4A6B8A]">
-                  02 • Operational
-                </span>
-                <h3 className="font-heading font-extrabold text-xl text-[#1B2D4F] uppercase tracking-tight">
-                  FULL CAMPAIGN MANAGEMENT
-                </h3>
-                <p className="text-xs text-[#1B2D4F]/80 font-light leading-relaxed">
-                  End-to-end execution, from personalized creator outreach and rate negotiation to briefing, FTC compliance, and content approvals.
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[#4A6B8A]/15 text-[11px] text-[#4A6B8A] font-semibold uppercase tracking-wider">
-                100% Founder Oversight
-              </div>
-            </div>
-
-            {/* Card 3 - Crystal Analytics */}
-            <div className="bento-card min-h-[280px]">
-              <div className="space-y-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#4A6B8A]">
-                  03 • Reporting
-                </span>
-                <h3 className="font-heading font-extrabold text-xl text-[#1B2D4F] uppercase tracking-tight">
-                  CRYSTAL ANALYTICS & DUE DILIGENCE
-                </h3>
-                <p className="text-xs text-[#1B2D4F]/80 font-light leading-relaxed">
-                  Transparent post-campaign reporting showing real view stability, engagement authenticity, and bottom-line impact—no inflated bot metrics.
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-[#4A6B8A]/15 text-[11px] text-[#4A6B8A] font-semibold uppercase tracking-wider">
-                Zero Hidden Markups
-              </div>
-            </div>
-
-            {/* Featured Card 4 - Global Scaling (Ice Blue) */}
-            <div className="bento-card-ice md:col-span-2 min-h-[280px]">
-              <div className="space-y-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#1B2D4F]">
-                  04 • Growth Acceleration
-                </span>
-                <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#1B2D4F] uppercase tracking-tight">
-                  GLOBAL SCALING & PAID WHITELISTING
-                </h3>
-                <p className="text-sm text-[#1B2D4F]/85 font-light leading-relaxed max-w-xl">
-                  Expand your brand’s footprint into new markets with localized influencer strategies and Spark Ads / TikTok whitelisting permissions.
-                </p>
-              </div>
-
-              <div className="pt-6 flex items-center justify-between border-t border-[#1B2D4F]/15 text-xs text-[#1B2D4F] font-semibold">
-                <span>Usage Rights & Ad Boosting Setup</span>
-                <button
+                  type="button"
                   onClick={() => onNavigate('contact')}
-                  className="hover:underline inline-flex items-center gap-1 uppercase tracking-wider"
+                  className="cta-button w-full sm:w-auto"
                 >
-                  <span>Inquire Now</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{CTA_PRIMARY_LABEL}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={scrollToHowItWorks}
+                  className="cta-button-secondary w-full sm:w-auto"
+                >
+                  <span>{CTA_SECONDARY_LABEL}</span>
                 </button>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Why Us / Philosophy Pillars */}
-        <section className="space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              OUR PHILOSOPHY
-            </p>
-            <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#1B2D4F] uppercase tracking-tight">
-              WHY BRANDS CHOOSE CRYSTAL SKYS
-            </h2>
-            <p className="text-sm text-[#4A6B8A] font-light">
-              We lead with total clarity and executive dedication rather than generic SaaS pitches.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {AGENCY_PILLARS.map((pillar) => (
-              <div key={pillar.number} className="bento-card">
-                <div className="space-y-4">
-                  <span className="font-heading font-bold text-3xl text-[#4A6B8A]/40">
-                    {pillar.number}
-                  </span>
-                  <h3 className="font-heading font-extrabold text-lg text-[#1B2D4F] uppercase tracking-tight">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-[#4A6B8A] font-medium italic">
-                    {pillar.subtitle}
-                  </p>
-                  <p className="text-xs text-[#1B2D4F]/80 font-light leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-6 border-t border-[#4A6B8A]/15 flex items-center gap-2 text-[11px] text-[#4A6B8A]">
-                  <Check className="w-3.5 h-3.5 text-[#D4A5B0]" />
-                  <span>Integrated into every campaign</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Channel Focus: YouTube & TikTok */}
-        <section className="bg-[#1B2D4F] text-white rounded-xl p-8 sm:p-12 border border-[#A8C4D8]/20 shadow-xl space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Right column: Interactive 3D crystal + keyboard facet buttons + niche details */}
             <div className="lg:col-span-6 space-y-4">
-              <p className="text-xs font-bold uppercase tracking-[3px] text-[#D4A5B0]">
-                SPECIALIZED CHANNELS
-              </p>
-              <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white uppercase tracking-tight leading-tight">
-                DEEP EXPERTISE ON YOUTUBE & TIKTOK
-              </h2>
-              <p className="text-sm text-[#E8F0F7]/85 font-light leading-relaxed">
-                We focus strictly on long-form YouTube integrations and high-converting TikTok creator campaigns where product consideration actually happens.
-              </p>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start gap-3 text-xs text-[#E8F0F7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#D4A5B0] shrink-0 mt-0.5" />
-                  <span><strong>YouTube Integrations:</strong> Dedicated vlogs, routine highlights, and long-tail searchable SEO value.</span>
-                </div>
-                <div className="flex items-start gap-3 text-xs text-[#E8F0F7]">
-                  <CheckCircle2 className="w-4 h-4 text-[#D4A5B0] shrink-0 mt-0.5" />
-                  <span><strong>TikTok Creator Waves:</strong> Short-form hooks, trend alignment, and Spark Ad whitelisting.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-6 rounded-lg bg-white/5 border border-white/10 space-y-2">
-                <h4 className="font-heading font-bold text-sm text-[#A8C4D8] uppercase">
-                  YouTube Long-Form
-                </h4>
-                <ul className="text-xs text-[#E8F0F7]/80 space-y-1 font-light">
-                  <li>• Dedicated vs 60s Integrated</li>
-                  <li>• Audience demographic audit</li>
-                  <li>• Search & evergreen playback</li>
-                </ul>
+              <div className="w-full max-w-[520px] mx-auto lg:ml-auto lg:mr-0">
+                <Suspense
+                  fallback={
+                    <div className="w-full aspect-square max-w-[440px] mx-auto rounded-2xl overflow-hidden">
+                      <CrystalHeroFallback />
+                    </div>
+                  }
+                >
+                  <LazyCrystalHeroScene
+                    selectedNiche={selectedNiche}
+                    onSelectNiche={setSelectedNiche}
+                    reducedMotion={reducedMotion}
+                  />
+                </Suspense>
               </div>
 
-              <div className="p-6 rounded-lg bg-white/5 border border-white/10 space-y-2">
-                <h4 className="font-heading font-bold text-sm text-[#A8C4D8] uppercase">
-                  TikTok Short-Form
-                </h4>
-                <ul className="text-xs text-[#E8F0F7]/80 space-y-1 font-light">
-                  <li>• Viral hook optimization</li>
-                  <li>• Spark Ad whitelisting</li>
-                  <li>• Rapid trend turnaround</li>
-                </ul>
+              {/* Keyboard-accessible facet selector buttons */}
+              <div
+                className="flex flex-wrap items-center justify-center lg:justify-end gap-2"
+                role="group"
+                aria-label="Choose a category facet"
+              >
+                {INDUSTRY_NICHES.map((niche) => {
+                  const isActive = niche.id === selectedNiche;
+                  return (
+                    <button
+                      key={niche.id}
+                      type="button"
+                      onClick={() => setSelectedNiche(niche.id)}
+                      aria-pressed={isActive}
+                      className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap min-h-[40px] ${
+                        isActive
+                          ? 'bg-[#1B2D4F] text-white border-[#1B2D4F]'
+                          : 'bg-white/85 text-[#1B2D4F] border-[#4A6B8A]/25 hover:bg-white hover:border-[#1B2D4F]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="inline-block w-2 h-2 rounded-full mr-2 align-middle"
+                        style={{ backgroundColor: isActive ? niche.accentColor : niche.tintColor }}
+                      />
+                      {niche.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Selected niche panel from agencyData.ts */}
+              <div
+                className="rounded-xl bg-white/88 border border-[#4A6B8A]/20 p-5 sm:p-6 shadow-sm space-y-3"
+                aria-live="polite"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-heading font-bold text-base sm:text-lg text-[#1B2D4F]">
+                    {activeNiche.name}
+                  </h2>
+                  <span className="text-xs text-[#4A6B8A]">
+                    {activeNiche.focusPlatform}
+                  </span>
+                </div>
+                <p className="text-sm text-[#283E5E] leading-relaxed">
+                  {activeNiche.description}
+                </p>
+                <div className="pt-2 border-t border-[#4A6B8A]/12 space-y-1.5">
+                  <p className="text-xs font-semibold text-[#4A6B8A]">
+                    Typical content formats
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#1B2D4F]">
+                    {activeNiche.sampleFormats.join(' · ')}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Main Content Sections */}
+      <div className="max-w-7xl w-full mx-auto px-5 sm:px-6 lg:px-10 py-16 sm:py-24 space-y-24 sm:space-y-28">
+        {/* What We Do */}
+        <section className="space-y-10" aria-labelledby="services-overview-heading">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#4A6B8A]/18 pb-6">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+                Services
+              </p>
+              <h2
+                id="services-overview-heading"
+                className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+              >
+                Practical help from first shortlist to final report
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('services')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B2D4F] hover:text-[#4A6B8A] transition-colors shrink-0 cursor-pointer"
+            >
+              <span>View full service details</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {CORE_SERVICES.map((service, idx) => {
+              const isWide = idx === 0 || idx === 3;
+              const isDark = idx === 0;
+              return (
+                <div
+                  key={service.id}
+                  className={`${isWide ? 'md:col-span-7' : 'md:col-span-5'} ${
+                    isDark ? 'surface-card-navy' : 'surface-card-soft'
+                  } flex flex-col justify-between gap-6`}
+                >
+                  <div className="space-y-3">
+                    <p className={`text-xs font-medium ${isDark ? 'text-[#A8C4D8]' : 'text-[#4A6B8A]'}`}>
+                      {service.number}. {service.platforms.join(' & ')}
+                    </p>
+                    <h3
+                      className={`font-heading font-bold text-xl sm:text-2xl ${
+                        isDark ? 'text-white' : 'text-[#1B2D4F]'
+                      }`}
+                    >
+                      {service.title}
+                    </h3>
+                    <p
+                      className={`text-sm leading-relaxed ${
+                        isDark ? 'text-[#E8F0F7]/90' : 'text-[#283E5E]'
+                      }`}
+                    >
+                      {service.fullDesc}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`pt-4 border-t text-xs ${
+                      isDark
+                        ? 'border-white/15 text-[#C5DCED]'
+                        : 'border-[#4A6B8A]/15 text-[#4A6B8A]'
+                    }`}
+                  >
+                    {service.keyDeliverables.slice(0, 2).join(' · ')}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
 
-        {/* How We Work Overview */}
-        <section className="space-y-10">
-          <div className="border-b border-[#4A6B8A]/20 pb-4">
-            <p className="section-title text-xs font-bold uppercase tracking-[3px] text-[#4A6B8A]">
-              OPERATIONAL PIPELINE
+        {/* How It Works */}
+        <section id="how-it-works" className="scroll-mt-24 space-y-10" aria-labelledby="how-heading">
+          <div className="border-b border-[#4A6B8A]/18 pb-6 space-y-2">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Process
             </p>
-            <h2 className="font-heading font-extrabold text-3xl text-[#1B2D4F] uppercase tracking-tight">
-              HOW WE WORK
+            <h2
+              id="how-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              How it works
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {HOW_WE_WORK_STEPS.map((item) => (
-              <div key={item.step} className="bento-card">
+              <div key={item.step} className="surface-card flex flex-col gap-3">
+                <span className="font-heading font-bold text-2xl text-[#4A6B8A] tabular-nums">
+                  {item.step}
+                </span>
+                <h3 className="font-heading font-bold text-lg text-[#1B2D4F] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#283E5E] leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Interactive Sample Shortlist (5 Flippable Cards) */}
+        <SampleShortlistSection />
+
+        {/* Guiding Principles */}
+        <section className="space-y-10" aria-labelledby="pillars-heading">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+              Approach
+            </p>
+            <h2
+              id="pillars-heading"
+              className="font-heading font-bold text-2xl sm:text-3xl text-[#1B2D4F]"
+            >
+              How we keep partnerships grounded
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {AGENCY_PILLARS.map((pillar) => (
+              <div key={pillar.number} className="surface-card-soft flex flex-col justify-between gap-6">
                 <div className="space-y-3">
-                  <span className="font-heading font-extrabold text-3xl text-[#4A6B8A]/40">
-                    {item.step}
+                  <span className="font-heading font-bold text-sm text-[#4A6B8A] tabular-nums">
+                    {pillar.number}.
                   </span>
-                  <h3 className="font-heading font-bold text-base text-[#1B2D4F] uppercase">
-                    {item.title}
+                  <h3 className="font-heading font-bold text-lg text-[#1B2D4F]">
+                    {pillar.title}
                   </h3>
-                  <p className="text-xs text-[#1B2D4F]/75 font-light leading-relaxed">
-                    {item.desc}
+                  <p className="text-xs font-medium text-[#4A6B8A]">
+                    {pillar.subtitle}
                   </p>
+                  <p className="text-sm text-[#283E5E] leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[#4A6B8A]/14 flex items-center gap-2 text-xs text-[#4A6B8A]">
+                  <Check className="w-3.5 h-3.5 text-[#1B2D4F] shrink-0" />
+                  <span>Applied to every shortlist</span>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Interactive Campaign Estimator */}
+        {/* Rough Campaign Planner */}
         <section>
           <CampaignEstimator
             onSelectStrategy={onPresetContact}
@@ -295,46 +327,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onPresetContact 
           />
         </section>
 
-        {/* Founder Promise Card */}
-        <section className="bg-white rounded-xl p-8 sm:p-12 border border-[#4A6B8A]/20 shadow-sm text-center space-y-6 max-w-4xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-[3px] text-[#D4A5B0]">
-            DIRECT FOUNDER COMMITMENT
-          </p>
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#1B2D4F] uppercase tracking-tight">
-            AN HONEST NOTE ON OUR EARLY-STAGE POSITION
-          </h2>
-          <blockquote className="text-sm sm:text-base text-[#1B2D4F]/90 font-light italic leading-relaxed max-w-2xl mx-auto">
-            "We choose to lead with total honesty rather than manufacturing fake case studies or claiming fictitious past client logos. As an early-stage agency, your brand receives our 100% undivided attention, direct founder management, and zero corporate overhead."
-          </blockquote>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#4A6B8A]">
-            — De-André Phillip • Founder, Crystal Skys Media
-          </p>
-          <div>
-            <button
-              onClick={() => onNavigate('about')}
-              className="text-xs font-bold uppercase tracking-wider text-[#1B2D4F] hover:text-[#D4A5B0] inline-flex items-center gap-1"
-            >
-              <span>Read Our Full Philosophy</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </section>
+        {/* Founder Section */}
+        <FounderSection
+          compact
+          actionLabel="Read more on the About page"
+          onAction={() => onNavigate('about')}
+        />
 
         {/* Final CTA */}
-        <section className="bg-[#1B2D4F] text-white rounded-xl p-10 sm:p-14 text-center space-y-6 shadow-xl relative overflow-hidden">
-          <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white uppercase tracking-tight">
-            READY TO TRANSCEND YOUR CREATOR INFLUENCE?
+        <section className="bg-[#1B2D4F] text-white rounded-xl p-8 sm:p-14 text-center space-y-5">
+          <h2 className="font-heading font-bold text-2xl sm:text-3xl text-white max-w-2xl mx-auto">
+            Start with a free 5-creator shortlist
           </h2>
-          <p className="text-sm text-[#A8C4D8] font-light max-w-lg mx-auto">
-            Connect directly with De-André Phillip to map out a tailored YouTube or TikTok campaign strategy.
+          <p className="text-sm sm:text-base text-[#C5DCED] max-w-lg mx-auto leading-relaxed">
+            Tell us about your brand and goals. We will research five YouTube or TikTok creators and send back plain-English notes on why each one fits.
           </p>
-          <div>
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
+              type="button"
               onClick={() => onNavigate('contact')}
-              className="cta-button text-xs font-bold uppercase"
+              className="cta-button-rose w-full sm:w-auto"
             >
-              <span>Secure Your Ascent</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{CTA_PRIMARY_LABEL}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </section>
