@@ -23,6 +23,8 @@ export const Logo: React.FC<LogoProps> = ({
         viewBox="0 0 400 320"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Crystal Skys Media logo"
         style={{ height: height, width: 'auto' }}
         className="shrink-0 transition-transform duration-300 hover:scale-105"
       >

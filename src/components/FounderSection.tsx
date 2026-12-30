@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
-import { Mail, Linkedin, ArrowRight } from 'lucide-react';
-import { FOUNDER_EMAIL, FOUNDER_NAME, LINKEDIN_URL } from '../data/agencyData';
+import { Mail, Linkedin, ArrowRight, Award } from 'lucide-react';
+import {
+  AGENCY_PLACEHOLDERS,
+  FOUNDER_EMAIL,
+  FOUNDER_NAME,
+  LINKEDIN_URL,
+  isPlaceholder,
+} from '../data/agencyData';
 
 interface FounderSectionProps {
   onAction?: () => void;
   actionLabel?: string;
   compact?: boolean;
+  prominent?: boolean;
 }
 
 export const FounderSection: React.FC<FounderSectionProps> = ({
   onAction,
   actionLabel = 'Read more about our approach',
   compact = false,
+  prominent = false,
 }) => {
   const [imageError, setImageError] = useState(false);
 
@@ -21,12 +29,22 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
       aria-labelledby="founder-heading"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-        {/* Founder portrait slot with graceful monogram fallback */}
-        <div className="md:col-span-5 bg-[#E8F0F7] p-8 sm:p-10 flex flex-col items-center justify-center text-center gap-4 border-b md:border-b-0 md:border-r border-[#4A6B8A]/15">
+        {/* Founder portrait slot with prominent framing option and monogram fallback */}
+        <div
+          className={`${
+            prominent ? 'md:col-span-5' : 'md:col-span-4'
+          } bg-[#E8F0F7] p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 border-b md:border-b-0 md:border-r border-[#4A6B8A]/15`}
+        >
           {!imageError ? (
-            <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-2 border-white shadow-md bg-[#1B2D4F]">
+            <div
+              className={
+                prominent
+                  ? 'w-full max-w-[340px] aspect-[4/5] rounded-xl overflow-hidden border-2 border-white shadow-md bg-[#1B2D4F]'
+                  : 'w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-[#1B2D4F]'
+              }
+            >
               <img
-                src="./images/founder.jpg"
+                src="/images/founder.jpg"
                 alt={`Portrait of ${FOUNDER_NAME}, founder of Crystal Skys Media`}
                 referrerPolicy="no-referrer"
                 onError={() => setImageError(true)}
@@ -35,10 +53,14 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
             </div>
           ) : (
             <div
-              className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#1B2D4F] text-[#E8F0F7] flex items-center justify-center shadow-md border-2 border-white select-none"
+              className={
+                prominent
+                  ? 'w-full max-w-[340px] aspect-[4/5] rounded-xl bg-[#1B2D4F] text-[#E8F0F7] flex items-center justify-center shadow-md border-2 border-white select-none'
+                  : 'w-40 h-40 sm:w-48 sm:h-48 rounded-2xl bg-[#1B2D4F] text-[#E8F0F7] flex items-center justify-center shadow-md border-2 border-white select-none'
+              }
               aria-label={`Monogram for ${FOUNDER_NAME}`}
             >
-              <span className="font-heading font-bold text-4xl sm:text-5xl tracking-tight text-[#E8F0F7]">
+              <span className="font-heading font-bold text-5xl sm:text-6xl tracking-tight text-[#E8F0F7]">
                 DP
               </span>
             </div>
@@ -48,17 +70,17 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
             <h3 className="font-heading font-bold text-lg text-[#1B2D4F]">
               {FOUNDER_NAME}
             </h3>
-            <p className="text-xs font-medium text-[#4A6B8A]">
+            <p className="text-xs font-medium text-[#314A6B]">
               Founder, Crystal Skys Media
             </p>
           </div>
 
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
             <a
               href={`mailto:${FOUNDER_EMAIL}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-white border border-[#4A6B8A]/20 text-xs font-medium text-[#1B2D4F] hover:border-[#1B2D4F] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-white border border-[#4A6B8A]/25 text-xs font-semibold text-[#1B2D4F] hover:border-[#1B2D4F] transition-colors"
             >
-              <Mail className="w-3.5 h-3.5" />
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Email</span>
             </a>
             {LINKEDIN_URL && (
@@ -66,9 +88,9 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
                 href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-white border border-[#4A6B8A]/20 text-xs font-medium text-[#1B2D4F] hover:border-[#1B2D4F] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1B2D4F] text-white border border-[#1B2D4F] text-xs font-semibold hover:bg-[#253d6a] transition-colors"
               >
-                <Linkedin className="w-3.5 h-3.5" />
+                <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
             )}
@@ -76,8 +98,12 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
         </div>
 
         {/* Copy column */}
-        <div className="md:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center gap-4">
-          <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+        <div
+          className={`${
+            prominent ? 'md:col-span-7' : 'md:col-span-8'
+          } p-8 sm:p-10 lg:p-12 flex flex-col justify-center gap-5`}
+        >
+          <p className="text-xs font-semibold tracking-wider text-[#3B5875]">
             Founder-led from day one
           </p>
           <h2
@@ -96,15 +122,41 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
               Being an early-stage studio is something I am upfront about. It means we take on a focused slate of brands and put real care into reviewing how creators actually show up for their audience on YouTube and TikTok.
             </p>
           )}
-          <div className="pt-2">
+
+          {prominent && !isPlaceholder(AGENCY_PLACEHOLDERS.founderCredentials) && (
+            <div className="p-5 rounded-lg bg-[#F4F8FB] border border-[#4A6B8A]/25 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#1B2D4F]">
+                <Award className="w-4 h-4 text-[#3B5875]" aria-hidden="true" />
+                <span>Background & credentials</span>
+              </div>
+              <p className="text-sm text-[#283E5E] leading-relaxed">
+                {AGENCY_PLACEHOLDERS.founderCredentials}
+              </p>
+              {LINKEDIN_URL && (
+                <p className="text-xs text-[#314A6B] pt-1">
+                  Connect on LinkedIn:{' '}
+                  <a
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#1B2D4F] underline hover:text-[#3B5875]"
+                  >
+                    linkedin.com/in/deandrephillip
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="pt-1">
             {onAction && (
               <button
                 type="button"
                 onClick={onAction}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B2D4F] hover:text-[#4A6B8A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B2D4F] hover:text-[#3B5875] transition-colors cursor-pointer"
               >
                 <span>{actionLabel}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>

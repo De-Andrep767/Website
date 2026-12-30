@@ -1,0 +1,62 @@
+{
+  "siteUrl": "https://crystalskysmedia.com",
+  "routes": {
+    "home": {
+      "title": "Crystal Skys Media — Find the creators your customers believe",
+      "description": "We research, vet and manage YouTube and TikTok partnerships for lifestyle, travel, beauty and fashion brands. Work directly with the founder.",
+      "path": "/",
+      "ogImage": "https://crystalskysmedia.com/images/hero-fallback.jpg",
+      "ogImageAlt": "Faceted glass crystal formation in dawn light for Crystal Skys Media",
+      "prerender": false
+    },
+    "services": {
+      "title": "Services — Crystal Skys Media",
+      "description": "Creator research, manual vetting, outreach, negotiation and campaign management for YouTube and TikTok partnerships, plus clear scope and working style.",
+      "path": "/services",
+      "ogImage": "https://crystalskysmedia.com/images/travel.jpg",
+      "ogImageAlt": "Abstract frosted glass still life representing Crystal Skys Media services",
+      "prerender": true
+    },
+    "about": {
+      "title": "About — Crystal Skys Media",
+      "description": "Meet founder De-André Phillip and learn how Crystal Skys Media runs plain-spoken, brand-side YouTube and TikTok partnerships.",
+      "path": "/about",
+      "ogImage": "https://crystalskysmedia.com/images/founder.jpg",
+      "ogImageAlt": "Portrait of De-André Phillip, founder of Crystal Skys Media",
+      "prerender": true
+    },
+    "contact": {
+      "title": "Get a free 5-creator shortlist — Crystal Skys Media",
+      "description": "Request a free, no-obligation 5-creator shortlist for your brand or email founder De-André Phillip directly.",
+      "path": "/contact",
+      "ogImage": "https://crystalskysmedia.com/images/lifestyle.jpg",
+      "ogImageAlt": "Abstract glass still life representing Crystal Skys Media inquiries",
+      "prerender": true
+    },
+    "privacy": {
+      "title": "Privacy policy — Crystal Skys Media",
+      "description": "How Crystal Skys Media handles contact form data via Formspree, Zoho Mail, inquiry records, cookies, retention and your privacy rights.",
+      "path": "/privacy",
+      "ogImage": "https://crystalskysmedia.com/images/hero-fallback.jpg",
+      "ogImageAlt": "Crystal Skys Media privacy policy",
+      "prerender": true
+    },
+    "terms": {
+      "title": "Terms of service — Crystal Skys Media",
+      "description": "Standard agency terms of service covering campaign scope, fees, usage rights, disclosure compliance and liability.",
+      "path": "/terms",
+      "ogImage": "https://crystalskysmedia.com/images/hero-fallback.jpg",
+      "ogImageAlt": "Crystal Skys Media terms of service",
+      "prerender": true
+    },
+    "not-found": {
+      "title": "Page not found — Crystal Skys Media",
+      "description": "That page could not be found. Return to Crystal Skys Media home, services or contact.",
+      "path": "/404",
+      "ogImage": "https://crystalskysmedia.com/images/hero-fallback.jpg",
+      "ogImageAlt": "Crystal Skys Media",
+      "noIndex": true,
+      "prerender": false
+    }
+  }
+}

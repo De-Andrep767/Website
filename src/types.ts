@@ -1,4 +1,4 @@
-export type PageType = 'home' | 'about' | 'services' | 'contact' | 'privacy';
+export type PageType = 'home' | 'about' | 'services' | 'contact' | 'privacy' | 'terms' | 'not-found';
 
 export type NicheId = 'travel' | 'beauty' | 'fashion' | 'lifestyle';
 

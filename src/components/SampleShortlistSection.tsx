@@ -16,7 +16,7 @@ export const SampleShortlistSection: React.FC = () => {
     <section className="space-y-8" aria-labelledby="sample-shortlist-heading">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#4A6B8A]/18 pb-6">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-[#4A6B8A]">
+          <p className="text-xs font-semibold tracking-wider text-[#3B5875]">
             How we vet creators
           </p>
           <h2
@@ -30,7 +30,7 @@ export const SampleShortlistSection: React.FC = () => {
           </p>
         </div>
 
-        <p className="text-xs font-medium text-[#4A6B8A] md:text-right shrink-0">
+        <p className="text-xs font-medium text-[#3B5875] md:text-right shrink-0">
           Illustrative example, not real creators or clients
         </p>
       </div>
@@ -53,7 +53,7 @@ export const SampleShortlistSection: React.FC = () => {
                   {/* Front Face */}
                   <div className="flip-face absolute inset-0 bg-white border border-[#4A6B8A]/18 rounded-xl p-6 flex flex-col justify-between shadow-sm hover:border-[#4A6B8A]/40 transition-colors">
                     <div className="space-y-4">
-                      <div className="text-xs text-[#4A6B8A] flex items-center gap-2">
+                      <div className="text-xs text-[#3B5875] flex items-center gap-2">
                         <span>{card.niche}</span>
                         <span aria-hidden="true">·</span>
                         <span>{card.platform}</span>
@@ -70,7 +70,7 @@ export const SampleShortlistSection: React.FC = () => {
 
                     <div className="pt-5 border-t border-[#4A6B8A]/14 flex items-center justify-between text-xs font-semibold text-[#1B2D4F]">
                       <span>Flip to see vetting notes</span>
-                      <RotateCw className="w-4 h-4 text-[#4A6B8A] shrink-0" />
+                      <RotateCw className="w-4 h-4 text-[#3B5875] shrink-0" />
                     </div>
                   </div>
 
@@ -92,7 +92,7 @@ export const SampleShortlistSection: React.FC = () => {
                           )}
                           <span>{card.verdict}</span>
                         </span>
-                        <span className={`text-[11px] ${isPass ? 'text-[#4A6B8A]' : 'text-[#A8C4D8]'}`}>
+                        <span className={`text-[11px] ${isPass ? 'text-[#3B5875]' : 'text-[#A8C4D8]'}`}>
                           {card.niche}
                         </span>
                       </div>
@@ -133,7 +133,7 @@ export const SampleShortlistSection: React.FC = () => {
                       </dl>
                     </div>
 
-                    <div className={`pt-2 flex items-center justify-between text-[11px] font-medium ${isPass ? 'text-[#4A6B8A]' : 'text-[#A8C4D8]'}`}>
+                    <div className={`pt-2 flex items-center justify-between text-[11px] font-medium ${isPass ? 'text-[#3B5875]' : 'text-[#A8C4D8]'}`}>
                       <span>Select to flip back</span>
                       <RotateCw className="w-3.5 h-3.5 shrink-0" />
                     </div>

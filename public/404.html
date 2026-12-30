@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — Crystal Skys Media</title>
+    <meta
+      name="description"
+      content="That page could not be found. Return to Crystal Skys Media home, services or contact."
+    />
+    <meta name="robots" content="noindex, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Crystal Skys Media" />
+    <meta property="og:title" content="Page not found — Crystal Skys Media" />
+    <meta
+      property="og:description"
+      content="That page could not be found. Return to Crystal Skys Media home, services or contact."
+    />
+    <meta property="og:image" content="https://crystalskysmedia.com/images/hero-fallback.jpg" />
+    <meta property="og:image:alt" content="Crystal Skys Media" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #1B2D4F;
+        background: linear-gradient(145deg, #E8F0F7 0%, #D9DFEE 48%, #C8B9D6 100%);
+        -webkit-font-smoothing: antialiased;
+      }
+      .card {
+        width: 100%;
+        max-width: 640px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(74, 107, 138, 0.22);
+        border-radius: 16px;
+        padding: 48px 36px;
+        text-align: center;
+        box-shadow: 0 12px 32px -12px rgba(27, 45, 79, 0.14);
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #1B2D4F;
+        margin-bottom: 24px;
+      }
+      .logo img { height: 52px; width: auto; display: block; }
+      .logo-text {
+        font-family: 'Montserrat', system-ui, sans-serif;
+        font-weight: 800;
+        font-size: 1.15rem;
+        letter-spacing: -0.02em;
+      }
+      .code {
+        font-family: 'Montserrat', system-ui, sans-serif;
+        font-weight: 800;
+        font-size: clamp(3.25rem, 8vw, 4.5rem);
+        line-height: 1;
+        margin: 0 0 16px;
+        color: #1B2D4F;
+      }
+      h1 {
+        font-family: 'Montserrat', system-ui, sans-serif;
+        font-weight: 700;
+        font-size: clamp(1.4rem, 3.5vw, 1.875rem);
+        margin: 0 0 12px;
+        color: #1B2D4F;
+      }
+      p {
+        margin: 0 auto 28px;
+        max-width: 440px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: #283E5E;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      @media (max-width: 520px) {
+        .card { padding: 36px 22px; }
+        .actions { grid-template-columns: 1fr; }
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 18px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+      }
+      .btn-secondary {
+        background: #ffffff;
+        color: #1B2D4F;
+        border: 1px solid rgba(27, 45, 79, 0.24);
+      }
+      .btn-secondary:hover { background: #E8F0F7; }
+      .btn-primary {
+        background: #1B2D4F;
+        color: #ffffff;
+        border: 1px solid #1B2D4F;
+      }
+      .btn-primary:hover { background: #253d6a; }
+      .cta-link {
+        display: inline-block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1B2D4F;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .cta-link:hover { color: #3B5875; }
+      .footer {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid rgba(74, 107, 138, 0.18);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <a class="logo" href="/" aria-label="Crystal Skys Media home">
+        <img src="/logo.svg" alt="Crystal Skys Media logo" />
+        <span class="logo-text">Crystal Skys Media</span>
+      </a>
+      <p class="code">404</p>
+      <h1>We could not find that page</h1>
+      <p>
+        The link may have moved or been mistyped. Head back to one of the main pages below.
+      </p>
+      <div class="actions">
+        <a class="btn btn-secondary" href="/">Home</a>
+        <a class="btn btn-secondary" href="/services">Services</a>
+        <a class="btn btn-primary" href="/contact">Contact</a>
+      </div>
+      <div class="footer">
+        <a class="cta-link" href="/contact">Get a free 5-creator shortlist →</a>
+      </div>
+    </main>
+  </body>
+</html>

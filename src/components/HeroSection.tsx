@@ -31,7 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="max-w-4xl mx-auto px-5 sm:px-8 relative z-10 flex flex-col items-center text-center">
         <p
           className={`text-xs font-semibold tracking-wider mb-3 ${
-            isDarkSky ? 'text-[#C5DCED]' : 'text-[#314A6B]'
+            isDarkSky ? 'text-[#C5DCED]' : 'text-[#263C5B]'
           }`}
         >
           {eyebrow}
@@ -47,7 +47,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         <p
           className={`font-sans text-base sm:text-lg max-w-2xl leading-relaxed mb-6 ${
-            isDarkSky ? 'text-[#E8F0F7]/90' : 'text-[#283E5E]'
+            isDarkSky ? 'text-[#E8F0F7]/92' : 'text-[#243957]'
           }`}
         >
           {subtitle}
@@ -55,8 +55,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {note && (
           <p
-            className={`text-xs sm:text-sm mb-7 ${
-              isDarkSky ? 'text-[#D4A5B0]' : 'text-[#4A6B8A]'
+            className={`text-xs sm:text-sm font-medium mb-7 ${
+              isDarkSky ? 'text-[#E8C5CE]' : 'text-[#263C5B]'
             }`}
           >
             {note}

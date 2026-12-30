@@ -8,56 +8,100 @@ import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
-import { PAGE_META } from './data/agencyData';
+import { TermsPage } from './pages/TermsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PAGE_META, SITE_URL } from './data/agencyData';
 
-function getPageFromHash(hash: string): PageType {
-  const cleaned = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase().trim();
-  switch (cleaned) {
-    case 'services':
-      return 'services';
-    case 'about':
-      return 'about';
-    case 'contact':
-      return 'contact';
-    case 'privacy':
-      return 'privacy';
-    case '':
-    case 'home':
-    default:
+function getPageFromPathname(pathname: string): PageType {
+  const normalized = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  switch (normalized) {
+    case '/':
+    case '/index.html':
+    case '/home':
       return 'home';
+    case '/services':
+      return 'services';
+    case '/about':
+      return 'about';
+    case '/contact':
+      return 'contact';
+    case '/privacy':
+      return 'privacy';
+    case '/terms':
+      return 'terms';
+    default:
+      return 'not-found';
   }
+}
+
+function setMetaTag(selector: string, attribute: string, value: string) {
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    if (selector.includes('property=')) {
+      const match = selector.match(/property="([^"]+)"/);
+      if (match) el.setAttribute('property', match[1]);
+    } else if (selector.includes('name=')) {
+      const match = selector.match(/name="([^"]+)"/);
+      if (match) el.setAttribute('name', match[1]);
+    }
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attribute, value);
+}
+
+function setCanonical(url: string) {
+  let link = document.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', url);
 }
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(() =>
-    typeof window !== 'undefined' ? getPageFromHash(window.location.hash) : 'home'
+    typeof window !== 'undefined' ? getPageFromPathname(window.location.pathname) : 'home'
   );
   const [presetStrategy, setPresetStrategy] = useState<PresetStrategy | null>(null);
 
-  // Sync route on browser back/forward or manual hash change
+  // Support browser back/forward navigation across clean URLs
   useEffect(() => {
-    const onHashChange = () => {
-      setCurrentPage(getPageFromHash(window.location.hash));
+    const onPopState = () => {
+      setCurrentPage(getPageFromPathname(window.location.pathname));
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Update document title and meta description per route
+  // Update document title, meta description, canonical URL, Open Graph and Twitter tags per route
   useEffect(() => {
     const meta = PAGE_META[currentPage];
+    const pageUrl = `${SITE_URL}${meta.path === '/' ? '/' : meta.path}`;
+
     document.title = meta.title;
-    const descTag = document.querySelector('meta[name="description"]');
-    if (descTag) {
-      descTag.setAttribute('content', meta.description);
-    }
+    setMetaTag('meta[name="description"]', 'content', meta.description);
+    setMetaTag('meta[name="robots"]', 'content', meta.noIndex ? 'noindex, follow' : 'index, follow');
+    setCanonical(pageUrl);
+
+    setMetaTag('meta[property="og:url"]', 'content', pageUrl);
+    setMetaTag('meta[property="og:title"]', 'content', meta.title);
+    setMetaTag('meta[property="og:description"]', 'content', meta.description);
+    setMetaTag('meta[property="og:image"]', 'content', meta.ogImage);
+    setMetaTag('meta[property="og:image:alt"]', 'content', meta.ogImageAlt);
+
+    setMetaTag('meta[name="twitter:title"]', 'content', meta.title);
+    setMetaTag('meta[name="twitter:description"]', 'content', meta.description);
+    setMetaTag('meta[name="twitter:image"]', 'content', meta.ogImage);
+    setMetaTag('meta[name="twitter:image:alt"]', 'content', meta.ogImageAlt);
   }, [currentPage]);
 
   const handleNavigate = useCallback((page: PageType) => {
-    const targetHash = PAGE_META[page].hash;
+    const targetPath = page === 'not-found' ? '/404' : PAGE_META[page].path;
     setCurrentPage(page);
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ page }, '', targetPath);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -68,6 +112,13 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#E8F0F7] text-[#1B2D4F] flex flex-col font-sans selection:bg-[#D4A5B0]/60 selection:text-[#1B2D4F]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#1B2D4F] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Full-page ambient 4-point star layer spanning top to bottom */}
       <StarBackground
         variant="page"
@@ -78,7 +129,7 @@ export default function App() {
 
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
-      <main className="relative z-10 flex-1">
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 focus:outline-none">
         {currentPage === 'home' && (
           <HomePage
             onNavigate={handleNavigate}
@@ -95,6 +146,10 @@ export default function App() {
         )}
 
         {currentPage === 'privacy' && <PrivacyPage onNavigate={handleNavigate} />}
+
+        {currentPage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
+
+        {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
       </main>
 
       <Footer onNavigate={handleNavigate} />

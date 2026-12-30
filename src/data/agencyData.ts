@@ -1,52 +1,63 @@
-import { Pillar, ServiceDetail, IndustryNiche, SampleShortlistCard, FaqItem } from '../types';
+import { Pillar, ServiceDetail, IndustryNiche, SampleShortlistCard, FaqItem, PageType } from '../types';
+import routeMeta from './routeMeta.json';
 
 /**
  * Public LinkedIn profile URL. Leave empty to hide LinkedIn links across the site.
  */
-export const LINKEDIN_URL = '';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/deandrephillip';
+
+/**
+ * Optional booking calendar URL (e.g. Calendly or Cal.com).
+ * Leave empty to display the clearly marked [INSERT BOOKING LINK] placeholder.
+ */
+export const BOOKING_URL: string = '';
 
 export const FOUNDER_NAME = 'De-André Phillip';
 export const FOUNDER_EMAIL = 'deandre@crystalskysmedia.com';
 export const SITE_NAME = 'Crystal Skys Media';
+export const SITE_URL = routeMeta.siteUrl;
 
 export const CTA_PRIMARY_LABEL = 'Get a free 5-creator shortlist';
 export const CTA_SECONDARY_LABEL = 'See how it works';
+export const CTA_BOOK_CALL_LABEL = 'Book a call';
 
-export const PAGE_META: Record<
-  'home' | 'services' | 'about' | 'contact' | 'privacy',
-  { title: string; description: string; hash: string }
-> = {
-  home: {
-    title: 'Crystal Skys Media — Find the creators your customers believe',
-    description:
-      'We research, vet and manage YouTube and TikTok partnerships for lifestyle, travel, beauty and fashion brands. Work directly with the founder.',
-    hash: '#/',
-  },
-  services: {
-    title: 'Services — Crystal Skys Media',
-    description:
-      'Creator research, manual vetting, outreach, negotiation and campaign management for YouTube and TikTok partnerships.',
-    hash: '#/services',
-  },
-  about: {
-    title: 'About — Crystal Skys Media',
-    description:
-      'Meet De-André Phillip and learn how Crystal Skys Media runs transparent, founder-led influencer partnerships.',
-    hash: '#/about',
-  },
-  contact: {
-    title: 'Get a free 5-creator shortlist — Crystal Skys Media',
-    description:
-      'Request a tailored 5-creator shortlist for your brand or write directly to founder De-André Phillip.',
-    hash: '#/contact',
-  },
-  privacy: {
-    title: 'Privacy policy — Crystal Skys Media',
-    description:
-      'How Crystal Skys Media handles information sent through this website.',
-    hash: '#/privacy',
-  },
+/**
+ * Clearly marked placeholders for owner review. Do not ship bracketed text live
+ * without replacing these with your actual terms, timelines and credentials.
+ */
+export const AGENCY_PLACEHOLDERS = {
+  feeRange: '[INSERT FEE RANGE / MINIMUM]',
+  shortlistTurnaround: '[INSERT SHORTLIST TURNAROUND]',
+  campaignLeadTime: '[INSERT CAMPAIGN LEAD TIME]',
+  replyTime: '[INSERT REPLY TIME, e.g. "within 2 business days"]',
+  founderCredentials: '[INSERT CREDENTIALS]',
+  marketsServed: '[INSERT MARKETS / GEOGRAPHIES SERVED]',
+  bookingLink: '[INSERT BOOKING LINK]',
+  feeTerms: '[INSERT FEE TERMS / PAYMENT SCHEDULE]',
+  governingLaw: '[INSERT GOVERNING JURISDICTION]',
+  legalEntity: '[INSERT LEGAL ENTITY NAME, if applicable]',
+  effectiveDate: '[INSERT EFFECTIVE DATE]',
 };
+
+/**
+ * Returns true when a value is blank or still contains an [INSERT] / [CONFIRM] placeholder.
+ * Used to hide incomplete sections, rows, buttons and clauses on the live site.
+ */
+export function isPlaceholder(value?: string | null): boolean {
+  if (!value || !value.trim()) return true;
+  return /\[(INSERT|CONFIRM)\b/i.test(value);
+}
+
+export interface PageMeta {
+  title: string;
+  description: string;
+  path: string;
+  ogImage: string;
+  ogImageAlt: string;
+  noIndex?: boolean;
+}
+
+export const PAGE_META: Record<PageType, PageMeta> = routeMeta.routes as Record<PageType, PageMeta>;
 
 export const AGENCY_PILLARS: Pillar[] = [
   {
@@ -139,6 +150,81 @@ export const CORE_SERVICES: ServiceDetail[] = [
   },
 ];
 
+export const SERVICE_TRANSPARENCY_ITEMS = [
+  {
+    label: 'Management fee range / minimum',
+    value: AGENCY_PLACEHOLDERS.feeRange,
+    note: 'Agreed upfront as a flat fee alongside direct, visible creator quotes.',
+  },
+  {
+    label: 'Free shortlist turnaround',
+    value: AGENCY_PLACEHOLDERS.shortlistTurnaround,
+    note: 'Time from receiving your completed brief to emailing your five researched creators.',
+  },
+  {
+    label: 'Typical campaign lead time',
+    value: AGENCY_PLACEHOLDERS.campaignLeadTime,
+    note: 'Recommended buffer from campaign kickoff to first scheduled publish date.',
+  },
+];
+
+export const FIT_QUALIFIER = {
+  goodFit: [
+    'Lifestyle, travel, beauty or fashion brands planning YouTube or TikTok creator partnerships.',
+    'Teams that want direct access to the founder doing the research, outreach and negotiation.',
+    'Brands that care about audience fit, view consistency and honest vetting over raw follower counts.',
+    'Marketers who prefer clear flat fees and visible creator quotes instead of bundled agency markups.',
+  ],
+  notFit: [
+    'Brands looking for guaranteed sales, viral view targets or overnight launch turnarounds.',
+    'Teams seeking high-volume gifting or automated mass DM outreach to hundreds of accounts at once.',
+    'Categories outside consumer lifestyle, travel, beauty and fashion.',
+    'Projects looking for full-service paid media buying, PR or brand-side creative production.',
+  ],
+};
+
+export interface ScopeOfferingItem {
+  channel: string;
+  status: string;
+  details: string;
+  isCore?: boolean;
+}
+
+export const CHANNEL_SCOPE_MATRIX: ScopeOfferingItem[] = [
+  {
+    channel: 'YouTube (long-form & Shorts)',
+    status: 'Offered',
+    details: 'Core focus: research, manual vetting, outreach, negotiation and campaign management.',
+    isCore: true,
+  },
+  {
+    channel: 'TikTok (organic creator posts)',
+    status: 'Offered',
+    details: 'Core focus: creator pairing, briefing, draft review, disclosures and wrap-up notes.',
+    isCore: true,
+  },
+  {
+    channel: 'Instagram',
+    status: '[CONFIRM: Offered as add-on / Not offered]',
+    details: 'Not currently part of our core focus; confirm here whether Instagram Reels or Stories can be included.',
+  },
+  {
+    channel: 'UGC (unposted content for ads)',
+    status: '[CONFIRM: Offered / Not offered]',
+    details: 'Clarify whether you source creators solely for organic channel posts or also produce standalone UGC assets.',
+  },
+  {
+    channel: 'TikTok Shop & affiliate seeding',
+    status: '[CONFIRM: Offered / Not offered]',
+    details: 'Clarify whether TikTok Shop coordination and commission-only affiliate management are in scope.',
+  },
+  {
+    channel: 'Whitelisting / Spark ads permissions',
+    status: '[CONFIRM: Rights negotiated / Full ad buying not offered]',
+    details: 'Note clearly whether you only negotiate paid-usage/Spark ad codes during creator contracts or manage ads.',
+  },
+];
+
 export const INDUSTRY_NICHES: IndustryNiche[] = [
   {
     id: 'travel',
@@ -150,7 +236,7 @@ export const INDUSTRY_NICHES: IndustryNiche[] = [
     creatorTypes: ['Long-form travel vloggers', 'Solo trip planners', 'Packing and carry-on reviewers'],
     sampleFormats: ['Pack-with-me segments', 'Travel gear field tests', 'Destination guide integrations'],
     focusPlatform: 'YouTube & TikTok',
-    image: './images/travel.jpg',
+    image: '/images/travel.jpg',
     tintColor: '#4A6B8A',
     accentColor: '#A8C4D8',
   },
@@ -164,7 +250,7 @@ export const INDUSTRY_NICHES: IndustryNiche[] = [
     creatorTypes: ['Skincare educators', 'Makeup artists', 'Routine and wear-test creators'],
     sampleFormats: ['Morning or evening routine integration', 'First-impression and follow-up wear tests', 'Product empties roundups'],
     focusPlatform: 'YouTube & TikTok',
-    image: './images/beauty.jpg',
+    image: '/images/beauty.jpg',
     tintColor: '#D4A5B0',
     accentColor: '#E9CBD3',
   },
@@ -178,7 +264,7 @@ export const INDUSTRY_NICHES: IndustryNiche[] = [
     creatorTypes: ['Styling educators', 'Capsule wardrobe creators', 'Everyday outfit vloggers'],
     sampleFormats: ['One piece styled multiple ways', 'Seasonal wardrobe try-ons', 'Fit and fabric walkthroughs'],
     focusPlatform: 'TikTok & YouTube Shorts',
-    image: './images/fashion.jpg',
+    image: '/images/fashion.jpg',
     tintColor: '#B8A5C8',
     accentColor: '#D4C7DF',
   },
@@ -192,7 +278,7 @@ export const INDUSTRY_NICHES: IndustryNiche[] = [
     creatorTypes: ['Daily and weekly vloggers', 'Home organization creators', 'Wellness routine storytellers'],
     sampleFormats: ['Day-in-the-life integrations', 'Home refresh or desk setup tours', 'Monthly favorites mentions'],
     focusPlatform: 'YouTube & TikTok',
-    image: './images/lifestyle.jpg',
+    image: '/images/lifestyle.jpg',
     tintColor: '#7B9CB9',
     accentColor: '#C5DCED',
   },
@@ -286,51 +372,75 @@ export const SAMPLE_SHORTLIST: SampleShortlistCard[] = [
 
 export const AGENCY_COMPARISON = [
   {
-    feature: 'Who runs your account',
-    traditional: 'Often handed to junior coordinators after kickoff',
-    crystalSkys: 'Direct founder involvement from De-André Phillip throughout',
+    feature: 'Day-to-day contact',
+    traditional: 'Usually a dedicated account manager supported by specialists across larger teams',
+    crystalSkys: 'Direct founder involvement from De-André Phillip from shortlist through wrap-up',
   },
   {
-    feature: 'How creators are vetted',
-    traditional: 'Database filters leaning heavily on follower counts',
-    crystalSkys: 'Manual review of view consistency, comments and sponsor load',
+    feature: 'Capacity & breadth',
+    traditional: 'Well suited to multi-market, high-volume programs spanning many channels at once',
+    crystalSkys: 'Intentionally small slate focused on YouTube and TikTok across four core categories',
   },
   {
-    feature: 'How pricing is shared',
-    traditional: 'Bundled package totals where fees and payouts blur together',
-    crystalSkys: 'Separate flat management fee with visible creator rates',
+    feature: 'Creator discovery',
+    traditional: 'Typically combines creator-database software and historical benchmarks with strategist review',
+    crystalSkys: 'Manual channel review covering view consistency, comment quality and sponsor spacing',
   },
   {
-    feature: 'How we communicate',
-    traditional: 'Layer of account managers and ticket queues',
-    crystalSkys: 'Direct email conversations with the person doing the work',
+    feature: 'Pricing structure',
+    traditional: 'Varies by agency—some bill flat retainers, others percent-of-spend or bundled campaign fees',
+    crystalSkys: 'Separate flat management fee agreed upfront with creator quotes shared directly',
+  },
+  {
+    feature: 'Proof of approach',
+    traditional: 'Often relies on multi-year case studies and established client rosters',
+    crystalSkys: 'Early-stage studio offering a free, no-obligation 5-creator shortlist before any commitment',
   },
 ];
 
 export const FAQS: FaqItem[] = [
   {
-    question: 'Who reviews and responds to inquiries?',
-    answer:
-      'Every inquiry goes directly to founder De-André Phillip, who reads and replies personally by email.',
-  },
-  {
-    question: 'Why are you upfront about being an early-stage agency?',
-    answer:
-      'We would rather be straight with you than invent case studies or borrow logos. Working with a small, founder-led studio means your campaign gets close attention and honest judgment from day one.',
-  },
-  {
     question: 'What is included in the free 5-creator shortlist?',
     answer:
-      'After you share your brand, product and goals, we put together five researched YouTube or TikTok creators along with short notes on view consistency, audience fit, comment quality and sponsor load.',
+      'After you share your brand, product, target geography and goals, we send five researched YouTube or TikTok creators along with plain-English notes on view consistency, audience fit, comment quality and sponsor saturation—plus a suggested angle for each channel.',
+  },
+  ...(!isPlaceholder(AGENCY_PLACEHOLDERS.shortlistTurnaround)
+    ? [
+        {
+          question: 'How long does the free shortlist take?',
+          answer: `Current turnaround for the free 5-creator shortlist is ${AGENCY_PLACEHOLDERS.shortlistTurnaround}. We reply directly by email to confirm we received your brief and when to expect your list.`,
+        },
+      ]
+    : []),
+  {
+    question: 'Is there any obligation or cost for the shortlist?',
+    answer:
+      'None. The 5-creator shortlist is completely free with no obligation to book a campaign, sign a retainer or hop on a sales call unless you want to discuss moving forward.',
+  },
+  {
+    question: 'Who reviews and responds to inquiries?',
+    answer: `Every inquiry goes directly to founder ${FOUNDER_NAME}, who reads and replies personally by email.${
+      !isPlaceholder(AGENCY_PLACEHOLDERS.replyTime)
+        ? ` Expected reply time: ${AGENCY_PLACEHOLDERS.replyTime}.`
+        : ''
+    }`,
   },
   {
     question: 'How does pricing work if we decide to move forward?',
-    answer:
-      'We charge a clear, flat management fee agreed upfront. Creator fees are shared directly with you rather than bundled inside hidden markups.',
+    answer: `We charge a flat management fee agreed upfront${
+      !isPlaceholder(AGENCY_PLACEHOLDERS.feeRange)
+        ? ` (${AGENCY_PLACEHOLDERS.feeRange})`
+        : ''
+    }. Creator quotes are shared openly alongside the management fee rather than hidden inside bundled markups.`,
   },
   {
-    question: 'Which platforms and categories do you focus on?',
-    answer:
-      'We work on YouTube (long-form integrations and Shorts) and TikTok, specifically for lifestyle, travel, beauty and fashion brands.',
+    question: !isPlaceholder(AGENCY_PLACEHOLDERS.marketsServed)
+      ? 'Which platforms, categories and regions do you cover?'
+      : 'Which platforms and categories do you focus on?',
+    answer: `We focus on YouTube (long-form integrations and Shorts) and TikTok for lifestyle, travel, beauty and fashion brands.${
+      !isPlaceholder(AGENCY_PLACEHOLDERS.marketsServed)
+        ? ` Markets served: ${AGENCY_PLACEHOLDERS.marketsServed}.`
+        : ''
+    }`,
   },
 ];
