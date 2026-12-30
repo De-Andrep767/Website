@@ -85,4 +85,17 @@ for (const [key, meta] of Object.entries(routes)) {
   prerendered.push(`/${slug}/index.html (${key})`);
 }
 
+const heroPreloadTag = `    <link rel="preload" as="image" type="image/webp" imagesrcset="/images/hero-fallback-512w.webp 512w, /images/hero-fallback.webp 1024w" imagesizes="(max-width: 640px) 92vw, (max-width: 1024px) 440px, 520px" fetchpriority="high" />`;
+if (!templateHtml.includes('imagesrcset="/images/hero-fallback-512w.webp')) {
+  const homeHtml = templateHtml.replace('</head>', `${heroPreloadTag}\n  </head>`);
+  fs.writeFileSync(baseHtmlPath, homeHtml, 'utf8');
+}
+
+// Exclude unreferenced uploaded attachment scratch assets (e.g. 2MB PNG) from production deploy output
+const unusedAssetsDir = path.join(distDir, 'assets', 'aistudio');
+if (fs.existsSync(unusedAssetsDir)) {
+  fs.rmSync(unusedAssetsDir, { recursive: true, force: true });
+  console.log('Excluded unreferenced dist/assets/aistudio from production output.');
+}
+
 console.log(`Prerendered ${prerendered.length} route HTML files:\n- ${prerendered.join('\n- ')}`);

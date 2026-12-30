@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { RotateCw, Check, X } from 'lucide-react';
 import { SAMPLE_SHORTLIST } from '../data/agencyData';
 
-export const SampleShortlistSection: React.FC = () => {
+const SampleShortlistSectionInner: React.FC = () => {
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
 
   const toggleCard = (id: string) => {
@@ -147,3 +147,5 @@ export const SampleShortlistSection: React.FC = () => {
     </section>
   );
 };
+
+export const SampleShortlistSection = React.memo(SampleShortlistSectionInner);

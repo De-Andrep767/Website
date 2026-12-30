@@ -280,10 +280,11 @@ const DepthStars: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => 
       return geo;
     };
 
+    const isCompact = typeof window !== 'undefined' && window.innerWidth <= 640;
     return {
-      far: buildLayer(72, 16, 11, -10, -5.5, 1.3),
-      mid: buildLayer(48, 11.5, 8, -5.5, -2.5, 7.9),
-      near: buildLayer(24, 7.5, 5.5, -2.5, 0.8, 19.4),
+      far: buildLayer(isCompact ? 42 : 72, 16, 11, -10, -5.5, 1.3),
+      mid: buildLayer(isCompact ? 28 : 48, 11.5, 8, -5.5, -2.5, 7.9),
+      near: buildLayer(isCompact ? 14 : 24, 7.5, 5.5, -2.5, 0.8, 19.4),
     };
   }, []);
 
@@ -404,7 +405,7 @@ const CrystalFormation: React.FC<InnerSceneProps> = ({
       new THREE.Vector3(1.05, -0.7, 0.12),
       new THREE.Vector3(2.02, -1.04, 0.04),
     ]);
-    const horizonArc = new THREE.TubeGeometry(arcCurve, 44, 0.046, 10, false);
+    const horizonArc = new THREE.TubeGeometry(arcCurve, 32, 0.046, 8, false);
 
     // Subtle facet gem nodes for each of the 4 niches
     const nodeGeo = new THREE.OctahedronGeometry(0.11, 0);
@@ -725,7 +726,7 @@ class CanvasErrorBoundary extends React.Component<
   }
 }
 
-export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
+const CrystalHeroSceneInner: React.FC<CrystalHeroSceneProps> = ({
   selectedNiche,
   onSelectNiche,
   reducedMotion = false,
@@ -734,6 +735,10 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
   const [inView, setInView] = useState(true);
   const [webglOk, setWebglOk] = useState(() => isWebGLAvailable());
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
+  const isCompactViewport = useMemo(
+    () => typeof window !== 'undefined' && window.innerWidth <= 640,
+    []
+  );
 
   const dragStateRef = useRef({
     isDragging: false,
@@ -836,7 +841,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
       >
         <Canvas
           camera={{ position: [0, 0.22, 6.4], fov: 38 }}
-          dpr={isSoftwareGl ? 1 : [1, 2]}
+          dpr={isSoftwareGl ? 1 : isCompactViewport ? [1, 1.5] : [1, 2]}
           frameloop={inView && !reducedMotion ? 'always' : 'demand'}
           gl={{
             antialias: !isSoftwareGl,
@@ -898,5 +903,7 @@ export const CrystalHeroScene: React.FC<CrystalHeroSceneProps> = ({
     </div>
   );
 };
+
+export const CrystalHeroScene = React.memo(CrystalHeroSceneInner);
 
 export default CrystalHeroScene;

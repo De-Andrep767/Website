@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 interface StarBackgroundProps {
   density?: number;
@@ -15,18 +15,33 @@ function seededUnit(seed: number): number {
   return x - Math.floor(x);
 }
 
-export const StarBackground: React.FC<StarBackgroundProps> = ({
+const StarBackgroundInner: React.FC<StarBackgroundProps> = ({
   density = 46,
   timeOfDay = 'dawn',
   variant = 'hero',
   className = 'absolute inset-0',
 }) => {
+  const [isCompactScreen, setIsCompactScreen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    setIsCompactScreen(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setIsCompactScreen(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const effectiveDensity = isCompactScreen
+    ? Math.max(12, Math.round(density * 0.55))
+    : density;
+
   const isDarkSky =
     variant === 'footer' || timeOfDay === 'dusk' || timeOfDay === 'night';
 
   const stars = useMemo(() => {
     const list = [];
-    for (let i = 0; i < density; i++) {
+    for (let i = 0; i < effectiveDensity; i++) {
       // Distribute organically across the full height (1% to 99%)
       const x = 2 + seededUnit(i * 3 + 1) * 96;
       const y = 1.5 + seededUnit(i * 3 + 2) * 97;
@@ -72,7 +87,7 @@ export const StarBackground: React.FC<StarBackgroundProps> = ({
       list.push({ id: i, x, y, size, duration, delay, color, maxOpacity, minOpacity });
     }
     return list;
-  }, [density, isDarkSky, variant]);
+  }, [effectiveDensity, isDarkSky, variant]);
 
   const gradientClass =
     variant === 'hero'
@@ -93,38 +108,42 @@ export const StarBackground: React.FC<StarBackgroundProps> = ({
       aria-hidden="true"
       className={`overflow-hidden pointer-events-none ${gradientClass} ${className}`}
     >
-      {/* Fluidly fading 4-point star field */}
+      {/* Fluidly fading 4-point star field using compositor-only transform/opacity (no per-frame drop-shadow filters) */}
       <div className="absolute inset-0">
-        {stars.map((star) => (
-          <svg
-            key={star.id}
-            viewBox="0 0 24 24"
-            fill="none"
-            className="absolute animate-star-fluid"
-            style={
-              {
-                left: `${star.x.toFixed(2)}%`,
-                top: `${star.y.toFixed(2)}%`,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                '--star-duration': `${star.duration.toFixed(2)}s`,
-                '--star-delay': `${star.delay.toFixed(2)}s`,
-                '--star-min-opacity': star.minOpacity.toFixed(2),
-                '--star-max-opacity': star.maxOpacity.toFixed(2),
-                willChange: 'opacity, transform',
-                filter: isDarkSky
-                  ? star.size >= 13
-                    ? 'drop-shadow(0 0 7px rgba(255, 255, 255, 0.92))'
-                    : 'drop-shadow(0 0 3.5px rgba(232, 240, 247, 0.85))'
-                  : star.size >= 13
-                  ? 'drop-shadow(0 0 6px rgba(255, 255, 255, 1)) drop-shadow(0 0 1.5px rgba(74, 107, 138, 0.42))'
-                  : 'drop-shadow(0 0 3.5px rgba(255, 255, 255, 0.98)) drop-shadow(0 0 1.2px rgba(74, 107, 138, 0.34))',
-              } as React.CSSProperties
-            }
-          >
-            <path d={FOUR_POINT_STAR_PATH} fill={star.color} />
-          </svg>
-        ))}
+        {stars.map((star) => {
+          const glowSize = star.size >= 13 ? star.size * 2.1 : star.size * 1.9;
+          return (
+            <span
+              key={star.id}
+              className="absolute animate-star-fluid inline-flex items-center justify-center"
+              style={
+                {
+                  left: `${star.x.toFixed(2)}%`,
+                  top: `${star.y.toFixed(2)}%`,
+                  width: `${glowSize.toFixed(1)}px`,
+                  height: `${glowSize.toFixed(1)}px`,
+                  '--star-duration': `${star.duration.toFixed(2)}s`,
+                  '--star-delay': `${star.delay.toFixed(2)}s`,
+                  '--star-min-opacity': star.minOpacity.toFixed(2),
+                  '--star-max-opacity': star.maxOpacity.toFixed(2),
+                  background: isDarkSky
+                    ? 'radial-gradient(circle, rgba(255,255,255,0.42) 0%, rgba(232,240,247,0.14) 42%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(255,255,255,0.68) 0%, rgba(74,107,138,0.14) 40%, transparent 68%)',
+                  borderRadius: '9999px',
+                } as React.CSSProperties
+              }
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                width={star.size}
+                height={star.size}
+              >
+                <path d={FOUR_POINT_STAR_PATH} fill={star.color} />
+              </svg>
+            </span>
+          );
+        })}
       </div>
 
       {/* Hero-only atmospheric glow & gentle blend */}
@@ -153,3 +172,5 @@ export const StarBackground: React.FC<StarBackgroundProps> = ({
     </div>
   );
 };
+
+export const StarBackground = React.memo(StarBackgroundInner);

@@ -39,14 +39,27 @@ const NicheArtImage: React.FC<{ src: string; alt: string; label: string; tint: s
     );
   }
 
+  const basePath = src.replace(/\.jpg$/i, '');
+
   return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="w-full h-full object-cover"
-    />
+    <picture className="w-full h-full block">
+      <source
+        type="image/webp"
+        srcSet={`${basePath}-640w.webp 640w, ${basePath}.webp 1200w`}
+        sizes="(max-width: 640px) 94vw, (max-width: 1280px) 46vw, 580px"
+      />
+      <img
+        src={src}
+        alt={alt}
+        width={1200}
+        height={900}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="w-full h-full object-cover"
+      />
+    </picture>
   );
 };
 
@@ -219,19 +232,30 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {INDUSTRY_NICHES.map((niche) => (
-              <article
-                key={niche.id}
-                className="bg-white rounded-xl border border-[#4A6B8A]/16 overflow-hidden flex flex-col"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F0F7]">
-                  <NicheArtImage
-                    src={niche.image}
-                    alt={`Abstract frosted glass still life representing ${niche.name}`}
-                    label={niche.name}
-                    tint={niche.accentColor}
-                  />
-                </div>
+            {INDUSTRY_NICHES.map((niche) => {
+              const nicheAlt: Record<string, string> = {
+                travel:
+                  'Aerial sunset view of luxury overwater resort villas with a private plunge pool above turquoise ocean water',
+                beauty:
+                  'Editorial close-up of a woman applying white skincare moisturizer cream to her cheek in soft natural light',
+                fashion:
+                  'Editorial portrait of a fashion model wearing a structured beige trench coat with wind-swept hair',
+                lifestyle:
+                  'Woman enjoying morning coffee with a magazine at a warm sunlit outdoor cafe table',
+              };
+              return (
+                <article
+                  key={niche.id}
+                  className="bg-white rounded-xl border border-[#4A6B8A]/16 overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#E8F0F7]">
+                    <NicheArtImage
+                      src={niche.image}
+                      alt={nicheAlt[niche.id] || niche.name}
+                      label={niche.name}
+                      tint={niche.accentColor}
+                    />
+                  </div>
                 <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -250,9 +274,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                     <p className="font-semibold text-[#1B2D4F]">Sample formats</p>
                     <p>{niche.sampleFormats.join(' · ')}</p>
                   </div>
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 

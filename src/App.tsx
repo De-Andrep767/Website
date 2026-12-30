@@ -1,16 +1,29 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { PageType, PresetStrategy } from './types';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { StarBackground } from './components/StarBackground';
 import { HomePage } from './pages/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ContactPage } from './pages/ContactPage';
-import { PrivacyPage } from './pages/PrivacyPage';
-import { TermsPage } from './pages/TermsPage';
-import { NotFoundPage } from './pages/NotFoundPage';
 import { PAGE_META, SITE_URL } from './data/agencyData';
+
+const AboutPage = React.lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ServicesPage = React.lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const ContactPage = React.lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const PrivacyPage = React.lazy(() =>
+  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = React.lazy(() =>
+  import('./pages/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
+const NotFoundPage = React.lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 function getPageFromPathname(pathname: string): PageType {
   const normalized = pathname.replace(/\/+$/, '').toLowerCase() || '/';
@@ -130,26 +143,28 @@ export default function App() {
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
 
       <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 focus:outline-none">
-        {currentPage === 'home' && (
+        {currentPage === 'home' ? (
           <HomePage
             onNavigate={handleNavigate}
             onPresetContact={handleSelectPresetStrategy}
           />
+        ) : (
+          <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+            {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
+
+            {currentPage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
+
+            {currentPage === 'contact' && (
+              <ContactPage onNavigate={handleNavigate} presetData={presetStrategy} />
+            )}
+
+            {currentPage === 'privacy' && <PrivacyPage onNavigate={handleNavigate} />}
+
+            {currentPage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
+
+            {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
+          </Suspense>
         )}
-
-        {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
-
-        {currentPage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
-
-        {currentPage === 'contact' && (
-          <ContactPage onNavigate={handleNavigate} presetData={presetStrategy} />
-        )}
-
-        {currentPage === 'privacy' && <PrivacyPage onNavigate={handleNavigate} />}
-
-        {currentPage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
-
-        {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
       </main>
 
       <Footer onNavigate={handleNavigate} />

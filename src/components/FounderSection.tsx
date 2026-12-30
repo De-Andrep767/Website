@@ -43,13 +43,24 @@ export const FounderSection: React.FC<FounderSectionProps> = ({
                   : 'w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-[#1B2D4F]'
               }
             >
-              <img
-                src="/images/founder.jpg"
-                alt={`Portrait of ${FOUNDER_NAME}, founder of Crystal Skys Media`}
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="w-full h-full object-cover object-[50%_20%]"
-              />
+              <picture className="w-full h-full block">
+                <source
+                  type="image/webp"
+                  srcSet="/images/founder-480w.webp 480w, /images/founder.webp 720w"
+                  sizes={prominent ? '(max-width: 640px) 320px, 340px' : '(max-width: 640px) 160px, 192px'}
+                />
+                <img
+                  src="/images/founder.jpg"
+                  alt={`Portrait of ${FOUNDER_NAME}, founder of Crystal Skys Media`}
+                  width={720}
+                  height={1080}
+                  loading={prominent ? 'eager' : 'lazy'}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImageError(true)}
+                  className="w-full h-full object-cover object-[50%_20%]"
+                />
+              </picture>
             </div>
           ) : (
             <div

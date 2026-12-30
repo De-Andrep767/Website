@@ -11,7 +11,7 @@ interface PositioningSectionProps {
   showScopeMatrix?: boolean;
 }
 
-export const PositioningSection: React.FC<PositioningSectionProps> = ({
+const PositioningSectionInner: React.FC<PositioningSectionProps> = ({
   showScopeMatrix = true,
 }) => {
   const hasMarketsServed = !isPlaceholder(AGENCY_PLACEHOLDERS.marketsServed);
@@ -148,3 +148,5 @@ export const PositioningSection: React.FC<PositioningSectionProps> = ({
     </section>
   );
 };
+
+export const PositioningSection = React.memo(PositioningSectionInner);

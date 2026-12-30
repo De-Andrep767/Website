@@ -27,6 +27,7 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onPresetContact }) => {
   const [selectedNiche, setSelectedNiche] = useState<NicheId>('travel');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [shouldLoad3D, setShouldLoad3D] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -35,6 +36,41 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onPresetContact 
     const handler = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  // Defer WebGL crystal bundle & shader setup until after first paint so hero LCP paints immediately
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isMobile = window.innerWidth <= 640;
+    let timeoutId: number | undefined;
+    let idleId: number | undefined;
+    let cancelled = false;
+
+    const trigger = () => {
+      if (!cancelled) setShouldLoad3D(true);
+    };
+
+    const rafId = window.requestAnimationFrame(() => {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(trigger, { timeout: isMobile ? 600 : 250 });
+      } else {
+        timeoutId = window.setTimeout(trigger, isMobile ? 450 : 180);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+    };
   }, []);
 
   const activeNiche = useMemo(
@@ -98,19 +134,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onPresetContact 
             {/* Right column: Interactive 3D crystal + keyboard facet buttons + niche details */}
             <div className="lg:col-span-6 space-y-4 relative z-10">
               <div className="w-full max-w-[520px] mx-auto lg:ml-auto lg:mr-0">
-                <Suspense
-                  fallback={
-                    <div className="w-full aspect-square max-w-[440px] mx-auto rounded-2xl overflow-hidden">
-                      <CrystalHeroFallback />
-                    </div>
-                  }
-                >
-                  <LazyCrystalHeroScene
-                    selectedNiche={selectedNiche}
-                    onSelectNiche={setSelectedNiche}
-                    reducedMotion={reducedMotion}
-                  />
-                </Suspense>
+                {shouldLoad3D ? (
+                  <Suspense
+                    fallback={
+                      <div className="w-full aspect-square max-w-[440px] mx-auto rounded-2xl overflow-hidden">
+                        <CrystalHeroFallback />
+                      </div>
+                    }
+                  >
+                    <LazyCrystalHeroScene
+                      selectedNiche={selectedNiche}
+                      onSelectNiche={setSelectedNiche}
+                      reducedMotion={reducedMotion}
+                    />
+                  </Suspense>
+                ) : (
+                  <div className="w-full aspect-square max-w-[440px] mx-auto rounded-2xl overflow-hidden">
+                    <CrystalHeroFallback />
+                  </div>
+                )}
               </div>
 
               {/* Keyboard-accessible facet selector buttons */}

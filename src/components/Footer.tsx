@@ -10,7 +10,7 @@ interface FooterProps {
   onNavigate: (page: PageType) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+const FooterInner: React.FC<FooterProps> = ({ onNavigate }) => {
   const handleNav = (e: React.MouseEvent, page: PageType) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -165,3 +165,5 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     </footer>
   );
 };
+
+export const Footer = React.memo(FooterInner);
