@@ -18,7 +18,8 @@
     />
     <meta property="og:image" content="https://crystalskysmedia.com/images/hero-fallback.jpg" />
     <meta property="og:image:alt" content="Crystal Skys Media" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,13 +58,7 @@
         color: #1B2D4F;
         margin-bottom: 24px;
       }
-      .logo img { height: 52px; width: auto; display: block; }
-      .logo-text {
-        font-family: 'Montserrat', system-ui, sans-serif;
-        font-weight: 800;
-        font-size: 1.15rem;
-        letter-spacing: -0.02em;
-      }
+      .logo img { height: 76px; width: auto; display: block; }
       .code {
         font-family: 'Montserrat', system-ui, sans-serif;
         font-weight: 800;
@@ -138,8 +133,10 @@
   <body>
     <main class="card">
       <a class="logo" href="/" aria-label="Crystal Skys Media home">
-        <img src="/logo.svg" alt="Crystal Skys Media logo" />
-        <span class="logo-text">Crystal Skys Media</span>
+        <picture>
+          <source type="image/webp" srcset="/images/logo.webp" />
+          <img src="/images/logo.png" alt="Crystal Skys Media" width="348" height="203" />
+        </picture>
       </a>
       <p class="code">404</p>
       <h1>We could not find that page</h1>

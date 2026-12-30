@@ -36,7 +36,7 @@ const FooterInner: React.FC<FooterProps> = ({ onNavigate }) => {
             aria-label="Crystal Skys Media home"
             className="inline-flex items-center hover:opacity-90 transition-opacity"
           >
-            <Logo height={48} variant="light" layout="full" />
+            <Logo height={64} variant="light" layout="full" />
           </a>
           <p className="text-sm text-[#C5DCED] leading-relaxed max-w-sm">
             Brand-side influencer marketing for lifestyle, travel, beauty and fashion brands on YouTube and TikTok.

@@ -69,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
           className="hover:opacity-90 transition-opacity flex items-center shrink-0"
           aria-label="Crystal Skys Media home"
         >
-          <Logo height={38} layout="full" />
+          <Logo height={44} layout="full" />
         </a>
 
         {/* Clean single-line text links */}

@@ -24,7 +24,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
 
       <div className="relative z-10 max-w-2xl w-full bg-white/92 rounded-2xl border border-[#4A6B8A]/20 p-8 sm:p-12 text-center shadow-sm space-y-6">
         <div className="flex justify-center">
-          <Logo height={56} layout="full" />
+          <Logo height={76} layout="full" />
         </div>
 
         <p className="font-heading font-extrabold text-5xl sm:text-6xl text-[#1B2D4F] tracking-tight">
